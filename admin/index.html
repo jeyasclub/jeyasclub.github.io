@@ -651,9 +651,11 @@
   function renderTutorFilter(tutors) {
     const selectedTutor = getSavedAdminFilters().tutor ?? els.tutorFilter.value;
     const options = [`<option value="">Semua Tutor</option>`];
-    tutors.forEach((tutor) => {
-      options.push(`<option value="${escapeHTML(tutor.name)}">${escapeHTML(tutor.name)}</option>`);
-    });
+    const toOption = (tutor) => `<option value="${escapeHTML(tutor.name)}">${escapeHTML(tutor.name)}</option>`;
+    const activeTutors = tutors.filter((tutor) => tutor.is_active);
+    const inactiveTutors = tutors.filter((tutor) => !tutor.is_active);
+    if (activeTutors.length) options.push(`<optgroup label="Tutor Aktif (${activeTutors.length})">${activeTutors.map(toOption).join("")}</optgroup>`);
+    if (inactiveTutors.length) options.push(`<optgroup label="Tutor Nonaktif (${inactiveTutors.length})">${inactiveTutors.map(toOption).join("")}</optgroup>`);
     els.tutorFilter.innerHTML = options.join("");
     els.tutorFilter.value = tutors.some((tutor) => tutor.name === selectedTutor) ? selectedTutor : "";
   }
