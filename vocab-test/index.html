@@ -104,7 +104,7 @@
   .eyebrow { color:var(--blue); font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
   .score-card { padding:28px 24px 26px; display:grid; gap:10px; justify-items:center; text-align:center; }
   .score-icon { width:min(190px,52vw); height:auto; filter:drop-shadow(0 14px 22px rgba(26,111,232,.18)); }
-  .score-cat { font-size:clamp(40px,11vw,60px); line-height:1.02; font-weight:800; }
+  .score-cat { max-width:520px; font-size:clamp(26px,7.4vw,40px); line-height:1.15; font-weight:800; text-wrap:balance; overflow-wrap:anywhere; }
   .score-points { display:inline-flex; align-items:baseline; gap:6px; min-height:44px; padding:8px 16px; border-radius:14px; background:var(--blue); color:var(--white); font-size:clamp(22px,5.4vw,28px); line-height:1.1; font-weight:800; font-variant-numeric:tabular-nums; }
   .score-points small { font-size:.58em; font-weight:600; opacity:.92; }
   .score-card p:not(.eyebrow) { max-width:480px; color:var(--muted); font-size:15px; line-height:1.7; }
@@ -438,13 +438,14 @@
   var POINTS = { A1: 1, A2: 3, B1: 5, B2: 7, C1: 9, C2: 11 };
 
   // Kategori hasil sama dengan /vocabulary-test; batas poinnya diskalakan dari 340 ke total 180 poin di tes ini.
+  // name = kunci tetap (ikon, analytics); title = julukan yang tampil di halaman hasil.
   var CATEGORIES = [
-    { min: 149, name: 'Legend', icon: '/assets/king.png', copy: 'Vocabulary kamu sudah kuat di banyak level, termasuk kata-kata advanced. Tinggal dijaga biar ga lupa.' },
-    { min: 128, name: 'Master', icon: '/assets/master.png', copy: 'Fondasi vocabulary kamu luas. Beberapa kata advanced masih perlu dipoles, tapi kamu sudah nyaman di banyak konteks bahasa Inggris.' },
-    { min: 111, name: 'Scholar', icon: '/assets/optimized/piala.png', copy: 'Vocabulary kamu sudah berkembang rapi. Level intermediate aman, dan kamu mulai masuk ke kata-kata advanced.' },
-    { min: 80, name: 'Freshman', icon: '/assets/freshman.png', copy: 'Bekal vocabulary kamu cukup buat berkembang cepat. Fokus berikutnya: perluas kata level B1 sampai B2.' },
-    { min: 1, name: 'Explorer', icon: '/assets/explorer.png', copy: 'Kamu lagi di fase eksplorasi. Mulai dari kata harian dulu, dikit-dikit tiap hari.' },
-    { min: 0, name: 'Ghost', icon: '', copy: 'Belum ada jawaban yang benar kali ini. Coba ulangi pelan-pelan, baca tiap definisinya, lalu pilih yang paling masuk akal.' }
+    { min: 149, name: 'Legend', title: 'Ambil mahkotamu, King!', icon: '/assets/king.png', copy: 'Vocabulary kamu sudah kuat di banyak level, termasuk kata-kata advanced. Tinggal dijaga biar ga lupa.' },
+    { min: 128, name: 'Master', title: 'Boleh juga nih orang', icon: '/assets/master.png', copy: 'Fondasi vocabulary kamu luas. Beberapa kata advanced masih perlu dipoles, tapi kamu sudah nyaman di banyak konteks bahasa Inggris.' },
+    { min: 111, name: 'Scholar', title: 'Ketauan sering belajar nih', icon: '/assets/optimized/piala.png', copy: 'Vocabulary kamu sudah berkembang rapi. Level intermediate aman, dan kamu mulai masuk ke kata-kata advanced.' },
+    { min: 80, name: 'Freshman', title: 'Tingkatkan lagi kawan!', icon: '/assets/freshman.png', copy: 'Bekal vocabulary kamu cukup buat berkembang cepat. Fokus berikutnya: perluas kata level B1 sampai B2.' },
+    { min: 1, name: 'Explorer', title: 'Udah waktunya belajar English', icon: '/assets/explorer.png', copy: 'Kamu lagi di fase eksplorasi. Mulai dari kata harian dulu, dikit-dikit tiap hari.' },
+    { min: 0, name: 'Ghost', title: '......', icon: '', copy: 'Belum ada jawaban yang benar kali ini. Coba ulangi pelan-pelan, baca tiap definisinya, lalu pilih yang paling masuk akal.' }
   ];
 
   // w = kata, a = definisi yang benar, d = 3 definisi pengecoh, arti = arti bahasa Indonesia (tampil di kartu Pocket),
@@ -657,12 +658,12 @@
     var cat = CATEGORIES[catIndex];
     var next = catIndex > 0 && cat.min > 0 ? CATEGORIES[catIndex - 1] : null;
 
-    $('scoreCat').textContent = cat.name;
+    $('scoreCat').textContent = cat.title;
     $('scoreNum').textContent = points;
     $('scoreTotal').textContent = TOTAL_POINTS;
     $('scoreCopy').textContent = cat.copy;
     $('scoreNext').hidden = !next;
-    $('scoreNext').textContent = next ? (next.min - points) + ' poin lagi buat naik ke ' + next.name + '.' : '';
+    $('scoreNext').textContent = next ? (next.min - points) + ' poin lagi buat julukan “' + next.title + '”' : '';
     $('scoreIcon').hidden = !cat.icon;
     if (cat.icon) {
       $('scoreIcon').src = cat.icon;
