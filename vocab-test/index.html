@@ -61,7 +61,7 @@
   .btn.primary:hover { background:var(--blue-dark); border-color:var(--blue-dark); }
   .btn.small { min-height:42px; padding:9px 14px; border-radius:12px; font-size:13px; }
   .btn:disabled { opacity:.45; cursor:not-allowed; box-shadow:none; }
-  .btn:focus-visible, .option:focus-visible, .add-btn:focus-visible, .link-btn:focus-visible, .claim-btn:focus-visible, .pk-remove:focus-visible, .pocket-bar:focus-visible { outline:3px solid rgba(26,111,232,.5); outline-offset:2px; }
+  .btn:focus-visible, .option:focus-visible, .add-btn:focus-visible, .wi-toggle:focus-visible, .link-btn:focus-visible, .claim-btn:focus-visible, .pk-remove:focus-visible, .pocket-bar:focus-visible { outline:3px solid rgba(26,111,232,.5); outline-offset:2px; }
   .lvl { display:inline-flex; align-items:center; justify-content:center; min-width:38px; min-height:26px; padding:4px 10px; border-radius:999px; background:var(--blue-light); color:var(--blue-dark); font-size:12px; font-weight:800; letter-spacing:.02em; }
   .card { border:1px solid var(--border); border-radius:24px; background:rgba(255,255,255,.97); box-shadow:0 18px 44px rgba(26,111,232,.12); }
 
@@ -131,12 +131,21 @@
   .bd-count .no { color:var(--red-dark); }
   .bd-count .sep { color:var(--muted); }
 
-  .wrong-list { list-style:none; display:grid; gap:12px; }
-  .wi { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px 16px; align-items:center; padding:16px; border:1px solid var(--border); border-radius:16px; background:var(--white); }
-  .wi-main { display:grid; gap:8px; min-width:0; }
-  .wi-head { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
-  .wi-word { font-size:20px; font-weight:800; line-height:1.2; overflow-wrap:anywhere; }
-  .wi-pos { color:var(--muted); font-size:12px; font-style:italic; }
+  .wrong-list { list-style:none; border-top:1px solid var(--border); }
+  .wi { border-bottom:1px solid var(--border); }
+  .wi-top { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; padding:6px 0; }
+  .wi-toggle { min-width:0; min-height:52px; display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:8px; padding:6px 6px 6px 0; border:0; border-radius:10px; background:none; color:inherit; text-align:left; cursor:pointer; }
+  .wi-arrow { width:18px; height:18px; display:inline-flex; align-items:center; justify-content:center; color:var(--muted); transition:transform .18s ease; }
+  .wi-arrow::before { content:""; width:7px; height:7px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:translateX(-2px) rotate(-45deg); }
+  .wi-toggle[aria-expanded="true"] .wi-arrow { transform:rotate(90deg); }
+  .wi-toggle:hover .wi-arrow { color:var(--blue); }
+  .wi-title { display:grid; gap:4px; min-width:0; }
+  .wi-word { font-size:18px; font-weight:800; line-height:1.2; hyphens:auto; overflow-wrap:break-word; }
+  .wi-meta { display:flex; align-items:center; flex-wrap:wrap; gap:6px; color:var(--muted); font-size:12px; font-weight:600; }
+  .wi-meta .lvl { min-width:0; min-height:20px; padding:2px 8px; font-size:11px; }
+  .wi-meta .pts::before { content:"· "; }
+  .wi-pos { font-style:italic; font-weight:400; }
+  .wi-body { display:grid; gap:8px; padding:2px 0 16px 26px; }
   .wi-ans { display:grid; gap:4px; font-size:14px; line-height:1.5; }
   .wi-ans div { display:grid; grid-template-columns:112px minmax(0,1fr); gap:8px; align-items:baseline; }
   .wi-ans dt { font-size:11px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
@@ -227,9 +236,9 @@
     .bd-row { grid-template-columns:40px minmax(0,1fr) 58px; gap:10px; }
     .bd-level small, .bd-count .sep { display:none; }
     .bd-count { display:grid; justify-items:end; gap:1px; }
-    .wi { grid-template-columns:1fr; }
+    .wi-word { font-size:16px; }
+    .wi .add-btn { min-height:40px; padding:8px 10px; font-size:12px; }
     .wi-ans div { grid-template-columns:1fr; gap:0; }
-    .add-btn { justify-self:start; }
     .sec-head { flex-wrap:wrap; }
     .pk-screen { padding:22px 14px 20px; border-radius:24px; }
     .pk-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
@@ -432,6 +441,7 @@
   'use strict';
 
   var LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  var POS_SHORT = { adjective: 'adj.', noun: 'n.', verb: 'v.' }; // singkatan di baris accordion biar muat satu baris di HP
   var LEVEL_NAMES = { A1: 'Beginner', A2: 'Elementary', B1: 'Intermediate', B2: 'Upper-intermediate', C1: 'Advanced', C2: 'Proficiency' };
 
   // Model soal dan poin mengikuti /vocabulary-test: definisi bahasa Inggris, poin naik per level CEFR.
@@ -706,22 +716,43 @@
       bd.appendChild(row);
     });
 
+    // Tiap kata yang salah jadi satu baris accordion: kata + level + Add to Pocket, detail jawaban dibuka saat diketuk.
     var list = $('wrongList');
     list.replaceChildren();
-    wrong.forEach(function (id) {
+    wrong.forEach(function (id, i) {
       var q = BY_ID[id];
       var li = el('li', 'wi');
-      var main = el('div', 'wi-main');
+      var top = el('div', 'wi-top');
 
-      var head = el('div', 'wi-head');
+      var toggle = el('button', 'wi-toggle');
+      toggle.type = 'button';
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-controls', 'wi-body-' + i);
+      var arrow = el('span', 'wi-arrow');
+      arrow.setAttribute('aria-hidden', 'true');
+      toggle.appendChild(arrow);
+      var title = el('span', 'wi-title');
       var word = el('strong', 'wi-word', q.w);
       word.lang = 'en';
-      head.appendChild(word);
-      head.appendChild(el('span', 'wi-pos', q.pos));
-      head.appendChild(el('span', 'lvl', q.lvl));
-      head.appendChild(el('span', 'pts', POINTS[q.lvl] + ' poin'));
-      main.appendChild(head);
+      title.appendChild(word);
+      var meta = el('span', 'wi-meta');
+      meta.appendChild(el('span', 'lvl', q.lvl));
+      meta.appendChild(el('span', 'wi-pos', POS_SHORT[q.pos] || q.pos));
+      meta.appendChild(el('span', 'pts', POINTS[q.lvl] + ' poin'));
+      title.appendChild(meta);
+      toggle.appendChild(title);
+      top.appendChild(toggle);
 
+      var add = el('button', 'add-btn');
+      add.type = 'button';
+      add.dataset.id = id;
+      add.addEventListener('click', function () { togglePocket(id); });
+      top.appendChild(add);
+      li.appendChild(top);
+
+      var body = el('div', 'wi-body');
+      body.id = 'wi-body-' + i;
+      body.hidden = true;
       var ans = el('dl', 'wi-ans');
       [
         ['wi-yours', 'Jawabanmu', optionText(id, state.answers[id]), 'en'],
@@ -735,23 +766,22 @@
         row.appendChild(dd);
         ans.appendChild(row);
       });
-      main.appendChild(ans);
-
+      body.appendChild(ans);
       var ex = el('p', 'wi-ex', '“' + q.ex + '”');
       ex.lang = 'en';
-      main.appendChild(ex);
-      li.appendChild(main);
+      body.appendChild(ex);
+      li.appendChild(body);
 
-      var add = el('button', 'add-btn');
-      add.type = 'button';
-      add.dataset.id = id;
-      add.addEventListener('click', function () { togglePocket(id); });
-      li.appendChild(add);
+      toggle.addEventListener('click', function () {
+        var open = body.hidden;
+        body.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+      });
       list.appendChild(li);
     });
 
     $('wrongSub').textContent = wrong.length
-      ? wrong.length + ' kata. Simpan yang mau kamu hafalin ke Pocket.'
+      ? wrong.length + ' kata. Tap kata buat lihat jawaban benarnya, lalu simpan ke Pocket.'
       : 'Skor sempurna, mantap!';
     list.hidden = wrong.length === 0;
     $('allRight').hidden = wrong.length > 0;
