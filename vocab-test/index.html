@@ -102,11 +102,17 @@
   .result { padding:36px 0 104px; }
   .result-stack { display:grid; gap:20px; }
   .eyebrow { color:var(--blue); font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
-  .score-card { padding:30px 24px 26px; display:grid; gap:8px; justify-items:center; text-align:center; }
-  .score-num { color:var(--blue); font-size:clamp(68px,17vw,100px); line-height:1; font-weight:800; font-variant-numeric:tabular-nums; }
-  .score-num small { color:var(--muted); font-size:.36em; font-weight:700; }
-  .score-card h2 { font-size:clamp(20px,4vw,26px); line-height:1.25; text-wrap:balance; }
+  .score-card { padding:28px 24px 26px; display:grid; gap:10px; justify-items:center; text-align:center; }
+  .score-icon { width:min(190px,52vw); height:auto; filter:drop-shadow(0 14px 22px rgba(26,111,232,.18)); }
+  .score-cat { font-size:clamp(40px,11vw,60px); line-height:1.02; font-weight:800; }
+  .score-points { display:inline-flex; align-items:baseline; gap:6px; min-height:44px; padding:8px 16px; border-radius:14px; background:var(--blue); color:var(--white); font-size:clamp(22px,5.4vw,28px); line-height:1.1; font-weight:800; font-variant-numeric:tabular-nums; }
+  .score-points small { font-size:.58em; font-weight:600; opacity:.92; }
   .score-card p:not(.eyebrow) { max-width:480px; color:var(--muted); font-size:15px; line-height:1.7; }
+  .score-card p.score-next { color:var(--blue-dark); font-size:14px; font-weight:700; }
+  .metrics { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:6px; }
+  .metric { min-width:132px; display:grid; gap:4px; padding:12px 16px; border-radius:16px; border:1px solid rgba(26,111,232,.14); background:#f3f8ff; }
+  .metric span { color:var(--muted); font-size:11px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
+  .metric strong { color:var(--blue-dark); font-size:22px; line-height:1.1; font-variant-numeric:tabular-nums; }
   .sec { padding:22px; }
   .sec-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:16px; }
   .sec-head h2 { font-size:19px; line-height:1.3; }
@@ -138,6 +144,9 @@
   .wi-yours dd { text-decoration:line-through; }
   .wi-right { color:var(--green-dark); }
   .wi-right dd { font-weight:700; }
+  .wi-mean { color:var(--text); }
+  .wi-mean dt { color:var(--muted); }
+  .pts { color:var(--muted); font-size:12px; font-weight:700; }
   .wi-ex { color:var(--muted); font-size:13px; line-height:1.6; font-style:italic; }
   .add-btn { min-height:42px; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:9px 14px; border-radius:12px; border:1.5px solid var(--navy); background:var(--navy); color:var(--gold); font-size:13px; font-weight:700; white-space:nowrap; cursor:pointer; transition:background .15s, color .15s, border-color .15s; }
   .add-btn:hover { background:#1d3a69; border-color:#1d3a69; }
@@ -250,7 +259,7 @@
       <div class="intro-copy">
         <div class="app-chip"><img src="/assets/vocabite/logo.png" alt="" width="30" height="30">Vocabite <span>by Jeya's Club</span></div>
         <h1>Vocab bahasa Inggrismu kuat sampai <em>level mana</em>?</h1>
-        <p>Tebak arti 30 kosakata bahasa Inggris, mulai dari level A1 sampai C2. Di akhir, kata yang belum kamu tahu bisa langsung dikantongin ke Pocket biar ga lupa lagi.</p>
+        <p>Pilih definisi yang tepat untuk 30 kosakata bahasa Inggris dari level A1 sampai C2. Makin sulit katanya, makin besar poinnya. Di akhir, kata yang belum kamu tahu bisa langsung dikantongin ke Pocket biar ga lupa lagi.</p>
         <ul class="facts">
           <li>30 soal</li>
           <li>4 pilihan jawaban</li>
@@ -269,11 +278,10 @@
       <div class="card quiz-card">
         <div class="quiz-top">
           <span>Soal <b id="qNum">1</b> dari <b id="qTotal">30</b></span>
-          <span class="lvl" id="qLevel">A1</span>
         </div>
         <div class="progress" aria-hidden="true"><div class="bar" id="qBar"></div></div>
         <div class="quiz-q" aria-live="polite">
-          <p class="quiz-ask">Apa arti kata ini?</p>
+          <p class="quiz-ask">Pilih definisi paling tepat untuk kata:</p>
           <h2 class="quiz-word" id="qWord" lang="en"></h2>
           <p class="quiz-pos" id="qPos" lang="en"></p>
         </div>
@@ -291,16 +299,22 @@
     <div class="narrow result-stack">
       <div class="card score-card">
         <p class="eyebrow">Hasil Vocab Test</p>
-        <div class="score-num"><span id="scoreNum">0</span><small>/<span id="scoreTotal">30</span></small></div>
-        <h2 id="scoreTitle"></h2>
+        <img class="score-icon" id="scoreIcon" alt="" hidden>
+        <h2 class="score-cat" id="scoreCat"></h2>
+        <div class="score-points"><span id="scoreNum">0</span><small>/<span id="scoreTotal">180</span> poin</small></div>
         <p id="scoreCopy"></p>
+        <p class="score-next" id="scoreNext" hidden></p>
+        <div class="metrics">
+          <div class="metric"><span>Jawaban benar</span><strong id="correctCount">0/30</strong></div>
+          <div class="metric"><span>Akurasi</span><strong id="accuracy">0%</strong></div>
+        </div>
       </div>
 
       <div class="card sec">
         <div class="sec-head">
           <div>
             <h2>Breakdown per level CEFR</h2>
-            <p>Tiap kotak mewakili satu soal: ✓ benar, ✕ salah.</p>
+            <p>Tiap kotak mewakili satu soal: ✓ benar, ✕ salah. Poin per jawaban benar: A1 = 1, A2 = 3, B1 = 5, B2 = 7, C1 = 9, C2 = 11.</p>
           </div>
         </div>
         <div class="bd" id="breakdown"></div>
@@ -420,51 +434,66 @@
   var LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var LEVEL_NAMES = { A1: 'Beginner', A2: 'Elementary', B1: 'Intermediate', B2: 'Upper-intermediate', C1: 'Advanced', C2: 'Proficiency' };
 
-  // w = kata, a = arti yang benar, d = 3 pengecoh, ex = contoh kalimat (jadi catatan di kartu Pocket).
+  // Model soal dan poin mengikuti /vocabulary-test: definisi bahasa Inggris, poin naik per level CEFR.
+  var POINTS = { A1: 1, A2: 3, B1: 5, B2: 7, C1: 9, C2: 11 };
+
+  // Kategori hasil sama dengan /vocabulary-test; batas poinnya diskalakan dari 340 ke total 180 poin di tes ini.
+  var CATEGORIES = [
+    { min: 149, name: 'Legend', icon: '/assets/king.png', copy: 'Vocabulary kamu sudah kuat di banyak level, termasuk kata-kata advanced. Tinggal dijaga biar ga lupa.' },
+    { min: 128, name: 'Master', icon: '/assets/master.png', copy: 'Fondasi vocabulary kamu luas. Beberapa kata advanced masih perlu dipoles, tapi kamu sudah nyaman di banyak konteks bahasa Inggris.' },
+    { min: 111, name: 'Scholar', icon: '/assets/optimized/piala.png', copy: 'Vocabulary kamu sudah berkembang rapi. Level intermediate aman, dan kamu mulai masuk ke kata-kata advanced.' },
+    { min: 80, name: 'Freshman', icon: '/assets/freshman.png', copy: 'Bekal vocabulary kamu cukup buat berkembang cepat. Fokus berikutnya: perluas kata level B1 sampai B2.' },
+    { min: 1, name: 'Explorer', icon: '/assets/explorer.png', copy: 'Kamu lagi di fase eksplorasi. Mulai dari kata harian dulu, dikit-dikit tiap hari.' },
+    { min: 0, name: 'Ghost', icon: '', copy: 'Belum ada jawaban yang benar kali ini. Coba ulangi pelan-pelan, baca tiap definisinya, lalu pilih yang paling masuk akal.' }
+  ];
+
+  // w = kata, a = definisi yang benar, d = 3 definisi pengecoh, arti = arti bahasa Indonesia (tampil di kartu Pocket),
+  // ex = contoh kalimat (jadi catatan di kartu Pocket).
   var WORDS = [
-    { w: 'hungry', pos: 'adjective', lvl: 'A1', a: 'lapar', d: ['haus', 'mengantuk', 'kenyang'], ex: "I'm hungry. Let's get some lunch." },
-    { w: 'kitchen', pos: 'noun', lvl: 'A1', a: 'dapur', d: ['kamar mandi', 'ruang tamu', 'kamar tidur'], ex: 'She is cooking dinner in the kitchen.' },
-    { w: 'arrive', pos: 'verb', lvl: 'A1', a: 'tiba; sampai', d: ['berangkat; pergi', 'menunggu', 'pulang'], ex: 'The train arrives at nine.' },
-    { w: 'weather', pos: 'noun', lvl: 'A1', a: 'cuaca', d: ['musim', 'udara', 'suhu'], ex: 'The weather is nice today.' },
-    { w: 'expensive', pos: 'adjective', lvl: 'A1', a: 'mahal', d: ['murah', 'mewah', 'langka'], ex: 'This phone is too expensive for me.' },
+    { w: 'hungry', pos: 'adjective', lvl: 'A1', arti: 'lapar', a: 'Wanting or needing food', d: ['Wanting or needing a drink', 'Wanting or needing sleep', 'Having eaten too much'], ex: "I'm hungry. Let's get some lunch." },
+    { w: 'kitchen', pos: 'noun', lvl: 'A1', arti: 'dapur', a: 'A room where food is cooked', d: ['A room where people sleep', 'A room where you take a shower', 'A place where food is sold'], ex: 'She is cooking dinner in the kitchen.' },
+    { w: 'arrive', pos: 'verb', lvl: 'A1', arti: 'tiba; sampai', a: 'To get to a place', d: ['To go away from a place', 'To wait in a place', 'To look for a place'], ex: 'The train arrives at nine.' },
+    { w: 'weather', pos: 'noun', lvl: 'A1', arti: 'cuaca', a: 'Conditions like rain, sun or wind outside', d: ['One of the four periods of the year', 'The air that we breathe', 'The time of day when it gets dark'], ex: 'The weather is nice today.' },
+    { w: 'expensive', pos: 'adjective', lvl: 'A1', arti: 'mahal', a: 'Costing a lot of money', d: ['Costing very little money', 'Very hard to find', 'Made a long time ago'], ex: 'This phone is too expensive for me.' },
 
-    { w: 'borrow', pos: 'verb', lvl: 'A2', a: 'meminjam', d: ['meminjamkan', 'membeli', 'mengembalikan'], ex: 'Can I borrow your pen for a minute?' },
-    { w: 'crowded', pos: 'adjective', lvl: 'A2', a: 'penuh sesak', d: ['sepi', 'berisik', 'luas'], ex: 'The train is always crowded in the morning.' },
-    { w: 'polite', pos: 'adjective', lvl: 'A2', a: 'sopan', d: ['pemalu', 'ramah', 'jujur'], ex: "It's polite to say thank you." },
-    { w: 'promise', pos: 'noun', lvl: 'A2', a: 'janji', d: ['hadiah', 'rahasia', 'alasan'], ex: 'She always keeps her promises.' },
-    { w: 'repair', pos: 'verb', lvl: 'A2', a: 'memperbaiki', d: ['mengganti', 'merusak', 'membersihkan'], ex: 'My dad repaired my bike yesterday.' },
+    { w: 'borrow', pos: 'verb', lvl: 'A2', arti: 'meminjam', a: 'To take something and give it back later', d: ['To give something and get it back later', 'To pay money to get something', 'To keep something that someone gave you'], ex: 'Can I borrow your pen for a minute?' },
+    { w: 'crowded', pos: 'adjective', lvl: 'A2', arti: 'penuh sesak', a: 'Full of people', d: ['Full of noise', 'Empty and quiet', 'Very far away'], ex: 'The train is always crowded in the morning.' },
+    { w: 'polite', pos: 'adjective', lvl: 'A2', arti: 'sopan', a: 'Having good manners', d: ['Feeling shy around new people', 'Always telling the truth', 'Speaking in a rude way'], ex: "It's polite to say thank you." },
+    { w: 'promise', pos: 'noun', lvl: 'A2', arti: 'janji', a: 'A statement that you will definitely do something', d: ['A statement that something is not true', 'A reason you give for being late', 'A gift you give to someone special'], ex: 'She always keeps her promises.' },
+    { w: 'repair', pos: 'verb', lvl: 'A2', arti: 'memperbaiki', a: 'To fix something that is broken', d: ['To break something by accident', 'To clean something that is dirty', 'To change something for a new one'], ex: 'My dad repaired my bike yesterday.' },
 
-    { w: 'afford', pos: 'verb', lvl: 'B1', a: 'mampu membeli', d: ['menawar harga', 'menabung', 'berutang'], ex: "I can't afford a new laptop right now." },
-    { w: 'convince', pos: 'verb', lvl: 'B1', a: 'meyakinkan', d: ['memaksa', 'mengingatkan', 'menyalahkan'], ex: 'She convinced me to join the class.' },
-    { w: 'generous', pos: 'adjective', lvl: 'B1', a: 'murah hati', d: ['rendah hati', 'keras kepala', 'pemberani'], ex: 'He is generous with his time and money.' },
-    { w: 'reliable', pos: 'adjective', lvl: 'B1', a: 'dapat diandalkan', d: ['mudah ditebak', 'mudah percaya', 'dapat disesuaikan'], ex: 'We need a reliable internet connection.' },
-    { w: 'ingredient', pos: 'noun', lvl: 'B1', a: 'bahan masakan', d: ['resep masakan', 'alat masak', 'rasa masakan'], ex: 'Mix all the ingredients in a large bowl.' },
+    { w: 'afford', pos: 'verb', lvl: 'B1', arti: 'mampu membeli', a: 'To have enough money to pay for something', d: ['To ask for a lower price for something', 'To save money for something in the future', 'To owe money to someone for something'], ex: "I can't afford a new laptop right now." },
+    { w: 'convince', pos: 'verb', lvl: 'B1', arti: 'meyakinkan', a: 'To make someone believe that something is true', d: ['To force someone to do something', 'To remind someone about something', 'To blame someone for a mistake'], ex: 'She convinced me to join the class.' },
+    { w: 'embarrassed', pos: 'adjective', lvl: 'B1', arti: 'malu', a: 'Feeling ashamed or shy in front of others', d: ['Feeling proud of what you did', 'Feeling angry at someone else', 'Feeling confused about what to do'], ex: 'I felt embarrassed when I forgot her name.' },
+    { w: 'reliable', pos: 'adjective', lvl: 'B1', arti: 'dapat diandalkan', a: 'Able to be trusted', d: ['Able to change easily when needed', 'Easy to guess before it happens', 'Quick to believe what others say'], ex: 'We need a reliable internet connection.' },
+    { w: 'ingredient', pos: 'noun', lvl: 'B1', arti: 'bahan masakan', a: 'One of the foods used to make a dish', d: ['A list of steps for cooking a dish', 'A tool used for cooking a dish', 'The taste left after eating a dish'], ex: 'Mix all the ingredients in a large bowl.' },
 
-    { w: 'abandon', pos: 'verb', lvl: 'B2', a: 'meninggalkan begitu saja', d: ['melarang dengan tegas', 'menunda sementara', 'menyerang tiba-tiba'], ex: 'They had to abandon the car in the snow.' },
-    { w: 'inevitable', pos: 'adjective', lvl: 'B2', a: 'tidak bisa dihindari', d: ['tidak bisa dipercaya', 'tidak bisa dijelaskan', 'tidak bisa diubah'], ex: 'Change is inevitable.' },
-    { w: 'obstacle', pos: 'noun', lvl: 'B2', a: 'rintangan', d: ['kesempatan', 'kewajiban', 'pengamatan'], ex: 'Fear is the biggest obstacle to learning a language.' },
-    { w: 'genuine', pos: 'adjective', lvl: 'B2', a: 'asli; tulus', d: ['jenius; cerdas', 'umum; biasa', 'lembut; halus'], ex: 'She showed genuine interest in my story.' },
-    { w: 'hesitate', pos: 'verb', lvl: 'B2', a: 'ragu-ragu', d: ['terburu-buru', 'berpura-pura', 'bersikeras'], ex: "Don't hesitate to ask if you need help." },
+    { w: 'abandon', pos: 'verb', lvl: 'B2', arti: 'meninggalkan begitu saja', a: 'To leave something or someone and not return', d: ['To officially forbid people from doing something', 'To delay something until a later time', 'To attack something or someone suddenly'], ex: 'They had to abandon the car in the snow.' },
+    { w: 'genuine', pos: 'adjective', lvl: 'B2', arti: 'asli; tulus', a: 'Real and sincere, not fake', d: ['Very intelligent and creative', 'Common and not special', 'Soft and kind in manner'], ex: 'She showed genuine interest in my story.' },
+    { w: 'hesitate', pos: 'verb', lvl: 'B2', arti: 'ragu-ragu', a: 'To pause because you are unsure', d: ['To do something quickly without thinking', 'To pretend that something is true', 'To insist on doing something your own way'], ex: "Don't hesitate to ask if you need help." },
+    { w: 'deadline', pos: 'noun', lvl: 'B2', arti: 'tenggat waktu', a: 'The latest time to finish something', d: ['The earliest time at which something can begin', 'A period of rest in the middle of work', 'A line that marks the end of a race'], ex: 'The deadline for the report is Friday.' },
+    { w: 'thorough', pos: 'adjective', lvl: 'B2', arti: 'teliti dan menyeluruh', a: 'Done carefully and completely', d: ['Done quickly and carelessly', 'Passing from one side to the other', 'Difficult and tiring to do'], ex: 'The doctor did a thorough check-up.' },
 
-    { w: 'reluctant', pos: 'adjective', lvl: 'C1', a: 'enggan', d: ['gigih', 'santai', 'ceroboh'], ex: 'He was reluctant to talk about his past.' },
-    { w: 'undermine', pos: 'verb', lvl: 'C1', a: 'melemahkan pelan-pelan', d: ['meremehkan', 'menggarisbawahi', 'menggali lebih dalam'], ex: 'Constant criticism can undermine your confidence.' },
-    { w: 'scrutiny', pos: 'noun', lvl: 'C1', a: 'pemeriksaan yang teliti', d: ['keamanan yang ketat', 'kelangkaan barang', 'kerahasiaan data'], ex: 'The company is under scrutiny after the data leak.' },
-    { w: 'notorious', pos: 'adjective', lvl: 'C1', a: 'terkenal karena hal buruk', d: ['terkenal karena prestasi', 'tidak dikenal siapa pun', 'penting untuk dicatat'], ex: 'The city is notorious for its traffic jams.' },
-    { w: 'diminish', pos: 'verb', lvl: 'C1', a: 'berkurang; menyusut', d: ['mengabaikan; menolak', 'menyelesaikan; menuntaskan', 'membedakan; memisahkan'], ex: 'The pain will diminish over time.' },
+    { w: 'undermine', pos: 'verb', lvl: 'C1', arti: 'melemahkan pelan-pelan', a: 'To make something weaker little by little', d: ['To think something is smaller than it really is', 'To show that something is especially important', 'To secretly find out about something'], ex: 'Constant criticism can undermine your confidence.' },
+    { w: 'notorious', pos: 'adjective', lvl: 'C1', arti: 'terkenal karena hal buruk', a: 'Famous for something bad', d: ['Famous for great achievements', 'Not known by anyone', 'Important enough to be noticed'], ex: 'The city is notorious for its traffic jams.' },
+    { w: 'diminish', pos: 'verb', lvl: 'C1', arti: 'berkurang; menyusut', a: 'To become smaller, weaker or less important', d: ['To refuse to consider something', 'To bring something to an end', 'To notice a difference between things'], ex: 'The pain will diminish over time.' },
+    { w: 'vulnerable', pos: 'adjective', lvl: 'C1', arti: 'rentan', a: 'Easily hurt or harmed', d: ['Highly respected by others', 'Worth a lot of money', 'Strong enough to resist attack'], ex: 'Children are especially vulnerable to the flu.' },
+    { w: 'advocate', pos: 'noun', lvl: 'C1', arti: 'pendukung; pembela', a: 'A person who publicly supports an idea or cause', d: ['A person who strongly opposes an idea or cause', 'A person who watches an event without taking part', 'A person who gives money to start a business'], ex: 'She is a strong advocate of free education.' },
 
-    { w: 'procrastinate', pos: 'verb', lvl: 'C2', a: 'menunda-nunda pekerjaan', d: ['mengumumkan secara resmi', 'meramalkan masa depan', 'memperpanjang masa berlaku'], ex: 'I always procrastinate when I have to write an essay.' },
-    { w: 'meticulous', pos: 'adjective', lvl: 'C2', a: 'sangat teliti', d: ['sangat konyol', 'sangat ajaib', 'sangat pelit'], ex: 'She keeps meticulous notes of every meeting.' },
-    { w: 'ubiquitous', pos: 'adjective', lvl: 'C2', a: 'ada di mana-mana', d: ['sangat langka', 'tidak jelas maknanya', 'tiada duanya'], ex: 'Smartphones are ubiquitous these days.' },
-    { w: 'exacerbate', pos: 'verb', lvl: 'C2', a: 'memperburuk', d: ['melebih-lebihkan', 'mempercepat', 'membuat jengkel'], ex: 'Stress can exacerbate the problem.' },
-    { w: 'ephemeral', pos: 'adjective', lvl: 'C2', a: 'berlangsung sangat singkat', d: ['abadi; tidak pernah berakhir', 'halus dan tak kasatmata', 'sangat penting; mendasar'], ex: 'Fame on social media is often ephemeral.' }
+    { w: 'procrastinate', pos: 'verb', lvl: 'C2', arti: 'menunda-nunda', a: 'To keep delaying something you should do', d: ['To announce something officially in public', 'To say what will happen in the future', 'To make something last longer than planned'], ex: 'I always procrastinate when I have to write an essay.' },
+    { w: 'meticulous', pos: 'adjective', lvl: 'C2', arti: 'sangat teliti', a: 'Paying very careful attention to every detail', d: ['Extremely silly or unreasonable', 'Unwilling to spend any money', 'Happening in a surprising, almost magical way'], ex: 'She keeps meticulous notes of every meeting.' },
+    { w: 'ubiquitous', pos: 'adjective', lvl: 'C2', arti: 'ada di mana-mana', a: 'Seeming to be everywhere at once', d: ['Extremely rare and hard to find', 'Having more than one possible meaning', 'Being the only one of its kind'], ex: 'Smartphones are ubiquitous these days.' },
+    { w: 'exacerbate', pos: 'verb', lvl: 'C2', arti: 'memperburuk', a: 'To make a bad situation even worse', d: ['To make something seem bigger than it is', 'To make something happen faster', 'To make someone extremely annoyed'], ex: 'Stress can exacerbate the problem.' },
+    { w: 'conundrum', pos: 'noun', lvl: 'C2', arti: 'masalah pelik', a: 'A confusing and difficult problem', d: ['A noisy and disorderly situation', 'A formal agreement between countries', 'An unexpected piece of good luck'], ex: 'How to cut costs without losing quality is a real conundrum.' }
   ];
 
   var TOTAL = WORDS.length;
   var BY_ID = {};
   WORDS.forEach(function (x) { BY_ID[x.w] = x; });
+  var TOTAL_POINTS = WORDS.reduce(function (sum, x) { return sum + POINTS[x.lvl]; }, 0);
 
   var PLAY_URL = 'https://play.google.com/store/apps/details?id=com.vocabite.myapp';
-  var STORE_KEY = 'jc-vocab-test-v1';
+  var STORE_KEY = 'jc-vocab-test-v2';
 
   var $ = function (id) { return document.getElementById(id); };
   var views = { intro: $('introView'), quiz: $('quizView'), result: $('resultView') };
@@ -492,12 +521,9 @@
     return a;
   }
 
-  // Urutan soal naik dari A1 ke C2 (diacak di dalam tiap level); urutan pilihan jawaban diacak per soal.
+  // Urutan soal diacak penuh (level campur), urutan pilihan jawaban diacak per soal.
   function freshState() {
-    var order = [];
-    LEVELS.forEach(function (lvl) {
-      order = order.concat(shuffle(WORDS.filter(function (x) { return x.lvl === lvl; }).map(function (x) { return x.w; })));
-    });
+    var order = shuffle(WORDS.map(function (x) { return x.w; }));
     var opts = {};
     WORDS.forEach(function (x) { opts[x.w] = shuffle([0, 1, 2, 3]); });
     return { phase: 'intro', order: order, opts: opts, answers: {}, index: 0, pocket: [] };
@@ -539,7 +565,6 @@
     var q = BY_ID[id];
     $('qNum').textContent = state.index + 1;
     $('qTotal').textContent = TOTAL;
-    $('qLevel').textContent = q.lvl;
     $('qWord').textContent = q.w;
     $('qPos').textContent = q.pos;
 
@@ -552,7 +577,9 @@
       b.setAttribute('aria-checked', String(state.answers[id] === optIdx));
       b.dataset.opt = optIdx;
       b.appendChild(el('span', 'opt-key', 'ABCD'[i]));
-      b.appendChild(el('span', '', optIdx === 0 ? q.a : q.d[optIdx - 1]));
+      var text = el('span', '', optionText(id, optIdx));
+      text.lang = 'en';
+      b.appendChild(text);
       b.addEventListener('click', function () { choose(optIdx); });
       box.appendChild(b);
     });
@@ -602,29 +629,49 @@
     show('result');
     saveState();
     renderResult();
-    track('vocab_test_complete', { score: scoreOf(), total: TOTAL });
+    track('vocab_test_complete', { score: pointsOf(), total: TOTAL_POINTS, correct: rightCount(), category: CATEGORIES[categoryIndex(pointsOf())].name });
   }
 
   /* ── RESULT ── */
   function isRight(id) { return state.answers[id] === 0; }
-  function scoreOf() { return state.order.filter(isRight).length; }
-  function wrongIds() { return state.order.filter(function (id) { return !isRight(id); }); }
+  function rightCount() { return state.order.filter(isRight).length; }
+  function pointsOf() {
+    return state.order.filter(isRight).reduce(function (sum, id) { return sum + POINTS[BY_ID[id].lvl]; }, 0);
+  }
+  function categoryIndex(points) {
+    return CATEGORIES.findIndex(function (c) { return points >= c.min; });
+  }
+  // Kata yang salah, diurutkan dari level terendah.
+  function wrongIds() {
+    return state.order.filter(function (id) { return !isRight(id); }).sort(function (x, y) {
+      return LEVELS.indexOf(BY_ID[x].lvl) - LEVELS.indexOf(BY_ID[y].lvl);
+    });
+  }
   function optionText(id, optIdx) { return optIdx === 0 ? BY_ID[id].a : BY_ID[id].d[optIdx - 1]; }
 
   function renderResult() {
-    var score = scoreOf();
+    var points = pointsOf();
+    var right = rightCount();
     var wrong = wrongIds();
-    $('scoreNum').textContent = score;
-    $('scoreTotal').textContent = TOTAL;
+    var catIndex = categoryIndex(points);
+    var cat = CATEGORIES[catIndex];
+    var next = catIndex > 0 && cat.min > 0 ? CATEGORIES[catIndex - 1] : null;
 
-    var tier;
-    if (score === TOTAL) tier = ['Skor sempurna!', 'Semua kata kamu kenal, dari A1 sampai C2. Tinggal dijaga biar ga lupa.'];
-    else if (score >= 27) tier = ['Vocab-mu udah level atas!', 'Hampir semua kata kamu kenal, termasuk yang C1 dan C2. Tinggal dijaga biar ga lupa.'];
-    else if (score >= 21) tier = ['Vocab-mu solid!', 'Kata sehari-hari udah aman. Yang perlu dikejar tinggal kata-kata level atas.'];
-    else if (score >= 13) tier = ['Fondasinya udah ada.', 'Kata dasar udah kamu pegang. Sekarang waktunya nambah kata level menengah ke atas.'];
-    else tier = ['Awal yang bagus buat mulai.', 'Mulai dari kata yang paling sering dipakai dulu, dikit-dikit tiap hari.'];
-    $('scoreTitle').textContent = tier[0];
-    $('scoreCopy').textContent = tier[1];
+    $('scoreCat').textContent = cat.name;
+    $('scoreNum').textContent = points;
+    $('scoreTotal').textContent = TOTAL_POINTS;
+    $('scoreCopy').textContent = cat.copy;
+    $('scoreNext').hidden = !next;
+    $('scoreNext').textContent = next ? (next.min - points) + ' poin lagi buat naik ke ' + next.name + '.' : '';
+    $('scoreIcon').hidden = !cat.icon;
+    if (cat.icon) {
+      $('scoreIcon').src = cat.icon;
+      $('scoreIcon').alt = 'Ikon kategori ' + cat.name;
+    } else {
+      $('scoreIcon').removeAttribute('src');
+    }
+    $('correctCount').textContent = right + '/' + TOTAL;
+    $('accuracy').textContent = Math.round(right / TOTAL * 100) + '%';
 
     var bd = $('breakdown');
     bd.replaceChildren();
@@ -671,17 +718,22 @@
       head.appendChild(word);
       head.appendChild(el('span', 'wi-pos', q.pos));
       head.appendChild(el('span', 'lvl', q.lvl));
+      head.appendChild(el('span', 'pts', POINTS[q.lvl] + ' poin'));
       main.appendChild(head);
 
       var ans = el('dl', 'wi-ans');
-      var yours = el('div', 'wi-yours');
-      yours.appendChild(el('dt', '', 'Jawabanmu'));
-      yours.appendChild(el('dd', '', optionText(id, state.answers[id])));
-      var correct = el('div', 'wi-right');
-      correct.appendChild(el('dt', '', 'Jawaban benar'));
-      correct.appendChild(el('dd', '', q.a));
-      ans.appendChild(yours);
-      ans.appendChild(correct);
+      [
+        ['wi-yours', 'Jawabanmu', optionText(id, state.answers[id]), 'en'],
+        ['wi-right', 'Jawaban benar', q.a, 'en'],
+        ['wi-mean', 'Artinya', q.arti, 'id']
+      ].forEach(function (r) {
+        var row = el('div', r[0]);
+        row.appendChild(el('dt', '', r[1]));
+        var dd = el('dd', '', r[2]);
+        dd.lang = r[3];
+        row.appendChild(dd);
+        ans.appendChild(row);
+      });
       main.appendChild(ans);
 
       var ex = el('p', 'wi-ex', '“' + q.ex + '”');
@@ -751,7 +803,7 @@
       var word = el('h3', 'pk-word' + (q.w.length > 10 ? ' long' : ''), q.w);
       word.lang = 'en';
       card.appendChild(word);
-      card.appendChild(el('p', 'pk-meaning', q.a));
+      card.appendChild(el('p', 'pk-meaning', q.arti));
       card.appendChild(el('p', 'pk-status', 'LEARNING'));
       var note = el('p', 'pk-note', q.ex);
       note.lang = 'en';
@@ -792,7 +844,7 @@
   }
 
   function copyPocket() {
-    var text = state.pocket.map(function (id) { return id + ' = ' + BY_ID[id].a; }).join('\n');
+    var text = state.pocket.map(function (id) { return id + ' = ' + BY_ID[id].arti; }).join('\n');
     var done = function () { $('copyBtn').textContent = 'Tersalin ✓'; };
     var fallback = function () {
       var ta = el('textarea');
@@ -827,7 +879,7 @@
   });
   $('copyBtn').addEventListener('click', copyPocket);
   $('claimBtn').addEventListener('click', function () {
-    track('vocab_claim_pocket', { pocket_size: state.pocket.length, score: scoreOf() });
+    track('vocab_claim_pocket', { pocket_size: state.pocket.length, score: pointsOf() });
   });
   $('retakeBtn').addEventListener('click', function () {
     var pocket = state.pocket;
