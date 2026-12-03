@@ -1209,7 +1209,9 @@
     state = freshState();
     state.pocket = pocket;
     track('vocab_test_retake');
-    startQuiz();
+    // Kembali ke sampul buku dulu; tes baru dimulai lagi saat "Mulai tes" ditekan.
+    show('intro');
+    saveState();
   });
   $('pocketBar').addEventListener('click', function () {
     $('pocket').scrollIntoView({ block: 'start' });
