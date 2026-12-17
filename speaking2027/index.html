@@ -180,7 +180,14 @@
   .testi:nth-child(3) .avatar { background:var(--lilac); }
   .testi strong { display:block; font-family:var(--display); font-size:16px; font-weight:600; line-height:1.25; }
   .testi small { display:block; color:var(--ink-soft); font-size:12px; font-weight:500; }
-  .testi-more { margin-top:22px; text-align:center; }
+
+  /* ── GALERI: foto ditempel dengan selotip kertas ── */
+  .photo { position:relative; width:min(760px,100%); margin:30px auto 6px; padding:12px 12px 14px; border:3px solid var(--ink); border-radius:18px; background:var(--white); box-shadow:0 6px 0 var(--ink); rotate:-1deg; }
+  .photo::before, .photo::after { content:""; position:absolute; top:-14px; width:86px; height:26px; border:2.5px solid var(--ink); border-radius:4px; background:var(--sun); opacity:.92; }
+  .photo::before { left:9%; rotate:-6deg; }
+  .photo::after { right:9%; rotate:5deg; background:var(--mint); }
+  .photo img { display:block; width:100%; height:auto; border:2.5px solid var(--ink); border-radius:10px; }
+  .photo figcaption { margin-top:10px; font-family:var(--display); font-size:15px; font-weight:500; text-align:center; }
 
   /* ── TIKET: kursi + harga ── */
   .ticket { position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); border:3px solid var(--ink); border-radius:28px; background:var(--ink); box-shadow:0 7px 0 var(--sun-deep); color:var(--white); }
@@ -419,7 +426,18 @@
             <footer><span class="avatar" aria-hidden="true">RM</span><span><strong>Rozma Maghfira Adani</strong><small>Siswa Miss Feby</small></span></footer>
           </li>
         </ul>
-        <p class="testi-more"><a class="text-link" href="/testimoni/">Lihat testimoni lainnya</a></p>
+      </div>
+    </section>
+
+    <!-- GALERI -->
+    <section class="spread reveal" id="galeri">
+      <span class="tab mint">Galeri</span>
+      <div class="sheet pad">
+        <h2>Intip <span class="hl">suasana kelasnya</span></h2>
+        <figure class="photo pop" style="--i:0">
+          <img src="/assets/speaking2027-galeri.jpg" alt="Tangkapan layar sesi Speaking Club Jeya's Club di Zoom: slide berjudul Speaking Club dengan deretan peserta di sisi kanan" width="1100" height="687" loading="lazy" decoding="async">
+          <figcaption>Sesi Speaking Club Jeya's Club di Zoom</figcaption>
+        </figure>
       </div>
     </section>
 
