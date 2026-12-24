@@ -11,10 +11,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Speak English in 2027: Speaking Practice Class | Jeya's Club</title>
-<meta name="description" content="Speaking Practice Class untuk pemula dari Jeya's Club. 8 pertemuan tiap Sabtu, Januari–Februari 2027, bareng Miss Feby. Kursi sudah sold out, pendaftaran ditutup.">
+<meta name="description" content="Speaking Practice Class untuk pemula dari Jeya's Club. Group 2: 8 pertemuan tiap Minggu, Januari–Februari 2027, bareng Miss Ila. Cuma 10 kursi, Rp150.000 termasuk sertifikat.">
 <link rel="canonical" href="https://www.jeyasclub.com/speaking2027/">
 <meta property="og:title" content="Speak English in 2027. For real this time.">
-<meta property="og:description" content="Speaking Practice Class untuk pemula: 8 pertemuan, tiap Sabtu, 10 kursi. Sudah sold out.">
+<meta property="og:description" content="Speaking Practice Class untuk pemula: 8 pertemuan, tiap Minggu, cuma 10 kursi. Rp150.000 termasuk sertifikat.">
 <meta property="og:url" content="https://www.jeyasclub.com/speaking2027/">
 <meta property="og:image" content="https://www.jeyasclub.com/assets/speaking2027-poster.jpg">
 <meta property="og:image:width" content="1080">
@@ -39,12 +39,14 @@
     --blue:#3f7fd0; --blue-dark:#2c64ad; --sky:#dbe8f7;
     --sun:#ffc94a; --sun-deep:#eaa91f; --butter:#ffe9a6; --coral:#ff8370; --mint:#7fe0b6; --lilac:#c3b5ff;
     --text:#1a1a2e; --muted:#6b7280; --bg:#f7f9fc; --border:#e5e7eb; --blue-light:#E8F1FD;
+    --night:#18224a; --night-2:#243363; --edge:#0d1532; --cream:#fbf4e8; --blue-soft:#9cc0ee;
     --display:Fredoka,Poppins,Arial,sans-serif;
     --spring:cubic-bezier(.2,.9,.25,1.25);
   }
   [hidden] { display:none !important; }
   html { scroll-behavior:smooth; }
   body { min-height:100vh; font-family:Poppins,Arial,sans-serif; color:var(--ink); background:var(--white); }
+  body.modal-open { overflow:hidden; }
   a { color:inherit; }
   button { font:inherit; color:inherit; }
   img { max-width:100%; }
@@ -66,15 +68,10 @@
   .btn.big:hover { box-shadow:0 7px 0 var(--ink); }
   .btn.big:active { transform:translateY(5px); box-shadow:0 1px 0 var(--ink); }
   .btn.small { min-height:42px; padding:7px 14px; border-radius:12px; box-shadow:0 3px 0 var(--ink); font-size:14px; }
-  .btn:focus-visible, .mic:focus-visible, .text-link:focus-visible, .rating-chip:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
-  .ticket .btn:focus-visible { outline-color:var(--sun); }
+  .btn:focus-visible, .mic:focus-visible, .modal-close:focus-visible, .modal-out:focus-visible, .text-link:focus-visible, .rating-chip:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+  .ticket .btn:focus-visible, .cta-bar .btn:focus-visible { outline-color:var(--sun); }
   .arrow { font-size:1.1em; line-height:1; }
   .sticker { display:inline-flex; align-items:center; gap:8px; padding:5px 14px; border:2.5px solid var(--ink); border-radius:999px; background:var(--white); box-shadow:0 3px 0 var(--ink); font-family:var(--display); font-size:13px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; white-space:nowrap; }
-  .sticker.sold { background:var(--coral); rotate:-2deg; }
-  .sticker.sold i { background:var(--white); }
-  /* Cap "SOLD OUT": pengganti tombol daftar selama kursi habis */
-  .stamp { display:inline-flex; align-items:center; justify-content:center; padding:6px 20px 7px; border:4px double var(--coral); border-radius:14px; color:var(--coral); font-family:var(--display); font-size:26px; font-weight:700; letter-spacing:.12em; line-height:1.1; text-transform:uppercase; white-space:nowrap; rotate:-4deg; }
-  .stamp.big { padding:8px 26px 9px; font-size:34px; }
   .sticker i { width:10px; height:10px; border-radius:50%; background:var(--sun); border:2px solid var(--ink); }
   .eyebrow { display:flex; align-items:center; gap:10px; color:var(--blue-dark); font-family:var(--display); font-size:14px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; }
   .eyebrow::before { content:""; width:28px; height:4px; border-radius:2px; background:var(--sun); }
@@ -202,8 +199,6 @@
   .ticket h2 { margin-top:6px; font-size:clamp(32px,6.4vw,46px); }
   .seats { display:grid; grid-template-columns:repeat(10,auto); justify-content:start; gap:8px 10px; margin:18px 0 16px; }
   .seats svg { width:34px; height:34px; color:var(--sun); }
-  .sold-note { margin-top:2px; color:#c7d0e6; font-size:13px; line-height:1.6; }
-  .sold-note a { color:var(--sun); font-weight:600; text-underline-offset:3px; }
   .reveal-in .seats svg { animation:stamp .34s var(--spring) backwards; animation-delay:calc(var(--n) * 60ms + 320ms); }
   .ticket-main p { max-width:420px; color:#d7deef; font-size:15px; line-height:1.6; }
   .ticket-main p b { color:var(--white); font-weight:700; }
@@ -221,7 +216,24 @@
   .closing h2 em { font-style:normal; color:var(--blue); }
   .text-link { color:var(--blue-dark); font-size:14px; font-weight:600; text-underline-offset:3px; }
 
+  /* ── BAR CTA MENGAMBANG ── */
+  .cta-bar { position:fixed; left:50%; bottom:calc(14px + env(safe-area-inset-bottom)); z-index:40; transform:translateX(-50%); width:min(560px,calc(100% - 24px)); display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 10px 9px 18px; border:3px solid var(--ink); border-radius:20px; background:var(--ink); color:var(--white); box-shadow:0 6px 0 var(--sun-deep); }
+  .cta-bar p { font-size:12.5px; line-height:1.35; color:#d7deef; }
+  .cta-bar p b { display:block; color:var(--sun); font-family:var(--display); font-size:19px; font-weight:700; }
+  .cta-bar .btn { box-shadow:0 3px 0 var(--sun-deep); white-space:nowrap; }
 
+  /* ── POP-UP PEMBAYARAN MAYAR ── */
+  .modal { position:fixed; inset:0; z-index:120; display:none; align-items:center; justify-content:center; padding:16px; }
+  .modal.open { display:flex; }
+  .modal-backdrop { position:absolute; inset:0; background:rgba(28,40,80,.62); backdrop-filter:blur(4px); }
+  .modal-panel { position:relative; z-index:1; width:min(960px,100%); height:min(780px,90vh); display:grid; grid-template-rows:auto 1fr; overflow:hidden; border:3px solid var(--ink); border-radius:24px; background:var(--white); box-shadow:0 8px 0 var(--ink); animation:rise .4s var(--spring); }
+  .modal-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px 10px 18px; border-bottom:3px solid var(--ink); background:var(--butter); }
+  .modal-head strong { min-width:0; font-family:var(--display); font-size:17px; font-weight:600; line-height:1.25; }
+  .modal-tools { flex:none; display:flex; align-items:center; gap:8px; }
+  .modal-out { font-size:12px; font-weight:600; color:var(--ink); text-underline-offset:3px; white-space:nowrap; }
+  .modal-close { width:40px; height:40px; border:2.5px solid var(--ink); border-radius:12px; background:var(--white); box-shadow:0 3px 0 var(--ink); font-size:24px; line-height:1; cursor:pointer; }
+  .modal-close:active { transform:translateY(2px); box-shadow:0 1px 0 var(--ink); }
+  .modal-frame { width:100%; height:100%; border:0; background:var(--white); }
 
   /* ── FOOTER (seragam dengan homepage) ── */
   footer#footer { position:relative; padding:48px 24px; border-top:3px solid var(--ink); background:#fff; color:var(--text); font-family:inherit; }
@@ -274,7 +286,63 @@
     .seats { grid-template-columns:repeat(5,auto); gap:10px 14px; }
     .seats svg { width:34px; height:34px; }
     .btn.big { padding:12px 20px; font-size:18px; }
+    .cta-bar .btn { padding:7px 12px; }
+    .modal { padding:8px; }
+    .modal-panel { height:94vh; border-radius:20px; }
+    .modal-out { display:none; }
   }
+  /* ── TEMA GROUP 2: meja dan hero biru malam, tiket krem, seperti posternya ── */
+  main { background:var(--night) radial-gradient(rgba(255,255,255,.07) 1.7px, transparent 2px) 0 0/28px 28px; }
+  .sheet, .book-stack::before, .book-stack::after { border-color:var(--edge); }
+  .sheet { box-shadow:0 7px 0 var(--edge); }
+  .tab { border-color:var(--edge); box-shadow:0 3px 0 var(--edge); }
+  .sheet.hero { background:var(--night-2); color:var(--cream); }
+  .hero .eyebrow { color:var(--blue-soft); }
+  .hero h1 .mark { background:linear-gradient(transparent 72%, var(--blue) 72%, var(--blue) 90%, transparent 90%); }
+  .hero h1 .year { color:var(--sun); }
+  .hero .tagline { padding:2px 12px 3px; border-radius:6px; background:var(--sun); color:var(--ink); }
+  .hero-copy > p { color:#d6def1; }
+  .hero .sticker { border-color:var(--cream); background:transparent; color:var(--cream); box-shadow:none; }
+  .hero .sticker i { border-color:var(--cream); }
+  .hero .sticker.group { border-color:var(--sun); background:var(--sun); color:var(--ink); box-shadow:0 3px 0 var(--sun-deep); rotate:-2deg; }
+  .hero .btn.big { border-color:var(--edge); box-shadow:0 6px 0 var(--sun-deep); }
+  .hero .btn.big:hover { box-shadow:0 7px 0 var(--sun-deep); }
+  .hero .btn.big:active { box-shadow:0 1px 0 var(--sun-deep); }
+  .hero .btn:focus-visible, .hero .mic:focus-visible, .hero .rating-chip:focus-visible { outline-color:var(--sun); }
+  .hero .rating-chip { border-color:var(--edge); background:var(--cream); color:var(--ink); box-shadow:0 3px 0 var(--edge); }
+  .stage-disc { border-color:var(--cream); }
+  .bubble { border-color:var(--edge); color:var(--ink); }
+  .bubble::after { border-color:var(--edge); }
+  /* Mikrofon diberi tepi krem seperti stiker supaya terbaca di latar gelap */
+  .mic svg { filter:drop-shadow(2px 0 0 var(--cream)) drop-shadow(-2px 0 0 var(--cream)) drop-shadow(0 2px 0 var(--cream)) drop-shadow(0 -2px 0 var(--cream)); }
+  .mic .wave { stroke:var(--blue-soft); }
+  .mic-hint { color:#cfd8ee; }
+  .spark.s2 { color:var(--blue-soft); }
+  .ticket { border-color:var(--edge); background:var(--paper); color:var(--ink); box-shadow:0 7px 0 var(--edge); }
+  .ticket .kicker { color:var(--blue-dark); }
+  .seats svg { color:var(--blue); }
+  .ticket-main p { color:var(--ink-soft); }
+  .ticket-main p b { color:var(--ink); }
+  .ticket-price { border-color:rgba(28,40,80,.3); }
+  .ticket-price::before, .ticket-price::after { border-color:var(--edge); background:var(--night); }
+  .price { color:var(--ink); }
+  .price small { color:var(--blue); }
+  .ticket-price p.approx { color:var(--ink-soft); }
+  .ticket-price .btn, .ticket-price .btn:active { box-shadow:0 5px 0 var(--ink); }
+  .ticket-price .btn:active { box-shadow:0 1px 0 var(--ink); }
+  .ticket .btn:focus-visible { outline-color:var(--ink); }
+  .cta-bar { border-color:var(--edge); background:var(--paper); color:var(--ink); box-shadow:0 6px 0 var(--edge); }
+  .cta-bar p { color:var(--ink-soft); }
+  .cta-bar p b { color:var(--ink); }
+  .cta-bar .btn { box-shadow:0 3px 0 var(--ink); }
+  .cta-bar .btn:focus-visible { outline-color:var(--ink); }
+  /* Lima testimoni: yang paling panjang mengambil dua kolom */
+  .testi:nth-child(4) { rotate:.8deg; }
+  .testi:nth-child(5) { rotate:-.9deg; }
+  .testi:nth-child(4) .avatar { background:var(--butter); }
+  .testi:nth-child(5) .avatar { background:var(--coral); }
+  @media (min-width:861px) { .testi:first-child { grid-column:span 2; } }
+
   @media (prefers-reduced-motion:reduce) {
     html { scroll-behavior:auto; }
     *, *::before, *::after { animation:none !important; transition:none !important; }
@@ -285,7 +353,7 @@
 <header class="topbar">
   <div class="shell topbar-inner">
     <a class="brand" href="/"><img src="/assets/logo2.png" alt="Jeya's Club" width="500" height="208"></a>
-    <span class="sticker sold"><i></i>Sold out</span>
+    <button class="btn small sun" type="button" data-open-pay="topbar">Daftar</button>
   </div>
 </header>
 
@@ -298,18 +366,17 @@
       <div class="sheet hero pop-in" id="hero">
         <div class="hero-copy">
           <div class="hero-top pop" style="--i:0">
+            <span class="sticker group">Group 2</span>
             <span class="sticker"><i></i>Beginner class</span>
-            <span class="sticker sold"><i></i>Sold out</span>
             <p class="eyebrow">Speaking Practice Class</p>
           </div>
           <h1 class="pop" style="--i:1"><span>Speak</span><span class="mark">English</span><span>in <span class="year" style="display:inline">2027.</span></span></h1>
           <p class="tagline pop" style="--i:2">For real this time.</p>
-          <p class="pop" style="--i:3">Kelas speaking kecil buat pemula. 8 pertemuan tiap Sabtu bareng Miss Feby, dengan 10 kursi saja biar semua kebagian giliran ngomong. Kesepuluh kursinya sudah terisi.</p>
+          <p class="pop" style="--i:3">Kelas speaking kecil buat pemula. 8 pertemuan tiap Minggu bareng Miss Ila, dan cuma 10 kursi biar semua kebagian giliran ngomong.</p>
           <div class="hero-cta pop" style="--i:4">
-            <span class="stamp big">Sold out</span>
-            <a class="btn" href="https://wa.link/1k00t6" target="_blank" rel="noreferrer noopener" data-ask>Tanya admin soal kelas berikutnya <span class="arrow" aria-hidden="true">→</span></a>
+            <button class="btn big sun" type="button" id="heroCta" data-open-pay="hero">Amankan kursimu <span class="arrow" aria-hidden="true">→</span></button>
           </div>
-          <a class="rating-chip pop" style="--i:5" href="#testimoni"><span class="stars" role="img" aria-label="5 dari 5 bintang">★★★★★</span><span><b>5.0</b> · rating siswa Miss Feby</span></a>
+          <a class="rating-chip pop" style="--i:5" href="#testimoni"><span class="stars" role="img" aria-label="5 dari 5 bintang">★★★★★</span><span><b>5.0</b> · rating siswa Miss Ila</span></a>
         </div>
 
         <div class="stage pop" style="--i:2">
@@ -359,7 +426,7 @@
             <dd>Jan – Feb 2027</dd>
           </div>
           <div class="fact pop" style="--i:1">
-            <dt><span aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#1c2850" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.4 1.6"/></svg></span>Setiap Sabtu</dt>
+            <dt><span aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#1c2850" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.4 1.6"/></svg></span>Setiap hari Minggu</dt>
             <dd>15.00–16.30 WIB</dd>
           </div>
           <div class="fact pop" style="--i:2">
@@ -368,7 +435,7 @@
           </div>
           <div class="fact pop" style="--i:3">
             <dt><span aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#1c2850" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5.5" r="3"/><path d="M2.5 14c.6-3 2.7-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/></svg></span>Tutor</dt>
-            <dd>Miss Feby</dd>
+            <dd>Miss Ila</dd>
           </div>
           <div class="fact pop" style="--i:4">
             <dt><span aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#1c2850" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="1.5" width="5" height="8" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2"/></svg></span>Fokus kelas</dt>
@@ -382,32 +449,42 @@
       </div>
     </section>
 
-    <!-- TESTIMONI: diambil dari /testimoni/ (siswa dengan tutor Feby) -->
+    <!-- TESTIMONI: diambil dari /testimoni/ (siswa dengan tutor Klair, yaitu Miss Ila) -->
     <section class="spread reveal" id="testimoni">
       <span class="tab">Kata siswa</span>
       <div class="sheet pad">
         <div class="testi-head">
           <div>
-            <h2>Kata mereka tentang <span class="hl">Miss Feby</span></h2>
-            <p class="lead">Cerita siswa Jeya's Club yang pernah belajar bareng Miss Feby.</p>
+            <h2>Kata mereka tentang <span class="hl">Miss Ila</span></h2>
+            <p class="lead">Cerita siswa Jeya's Club yang pernah belajar bareng Miss Ila (Kak Klair).</p>
           </div>
-          <div class="score pop" style="--i:0"><b>5.0</b><span class="stars" role="img" aria-label="5 dari 5 bintang">★★★★★</span><small>Rating siswa Miss Feby</small></div>
+          <div class="score pop" style="--i:0"><b>5.0</b><span class="stars" role="img" aria-label="5 dari 5 bintang">★★★★★</span><small>Rating siswa Miss Ila</small></div>
         </div>
         <ul class="testis">
           <li class="testi pop" style="--i:1">
             <span class="stars" role="img" aria-label="5 dari 5 bintang">★★★★★</span>
-            <blockquote>“Kelasnya sangat seru, topik yang dibahas sangat related dengan peserta, tutornya juga mampu menjadi partner bicara yang menyenangkan”</blockquote>
-            <footer><span class="avatar" aria-hidden="true">AS</span><span><strong>Agung Satria Nugraha</strong><small>Siswa Miss Feby</small></span></footer>
+            <blockquote>“Aaa.. pokoknya seneng banget sama kelas ini. Akhirnya dapat tutor yang sabaaaar baikkk, friendly, smart. Kebetulan punya banyak kesamaan hobi. Jadi ketika ngobrol nyambung banget dan malah dapat banyak ilmu diluar English juga. Kalo sama kak Klair aku jadi pede ngomong bahasa Inggris tanpa takut salah. Aku ga males masuk course meskipun durasinya panjang karena tutornya cocok banget. 🤍 Pokoknya Kak Klair keren parah. Makasih Jeya sudah mempertemukanku dengan kak Klair 🥹🫶🏻”</blockquote>
+            <footer><span class="avatar" aria-hidden="true">S</span><span><strong>Shofarida</strong><small>Siswa Miss Ila</small></span></footer>
           </li>
           <li class="testi pop" style="--i:2">
             <span class="stars" role="img" aria-label="5 dari 5 bintang">★★★★★</span>
-            <blockquote>“Suka banget cara ngajar kak Febby yang bisa bawa santai dan bisa kasi masukan secara smooth”</blockquote>
-            <footer><span class="avatar" aria-hidden="true">GM</span><span><strong>Gabriel Marcellino</strong><small>Siswa Miss Feby</small></span></footer>
+            <blockquote>“its super amazing, kak Klair sangat seru, sabar, dan understanding setiap my answers dan talks. Sukses selalu kak!”</blockquote>
+            <footer><span class="avatar" aria-hidden="true">HS</span><span><strong>HALIMA SAIDIA DAHLAN</strong><small>Siswa Miss Ila</small></span></footer>
           </li>
           <li class="testi pop" style="--i:3">
             <span class="stars" role="img" aria-label="5 dari 5 bintang">★★★★★</span>
-            <blockquote>“Sangat memuaskan, sampai tambah sesi les”</blockquote>
-            <footer><span class="avatar" aria-hidden="true">RM</span><span><strong>Rozma Maghfira Adani</strong><small>Siswa Miss Feby</small></span></footer>
+            <blockquote>“ngobrol sama kakaknya seru banget, kakaknya ramah dan topiknya ga habis-habis. dibandingkan ngobrol sama tutor yang kaku, ini lebih kayak sharing ke temen dan aku suka suasananya, jadi bisa ekspresiin diri tanpa ngerasa di hakimi”</blockquote>
+            <footer><span class="avatar" aria-hidden="true">FG</span><span><strong>Febiana Gitya</strong><small>Siswa Miss Ila</small></span></footer>
+          </li>
+          <li class="testi pop" style="--i:4">
+            <span class="stars" role="img" aria-label="5 dari 5 bintang">★★★★★</span>
+            <blockquote>“happy selama kelas karena bisa belajar untuk lebih confident buat ngomong bahasa inggris, kak illa is the great mentor, she's so kind and positive vibes, see youu kak illaa”</blockquote>
+            <footer><span class="avatar" aria-hidden="true">F</span><span><strong>Fatimatuzzahro</strong><small>Siswa Miss Ila</small></span></footer>
+          </li>
+          <li class="testi pop" style="--i:5">
+            <span class="stars" role="img" aria-label="5 dari 5 bintang">★★★★★</span>
+            <blockquote>“I'm so happy bisa diajarin bahasa inggris sama miss ila. Miss ila ngajarin nya bener-bener mudah dipahami dan mudah dimengerti”</blockquote>
+            <footer><span class="avatar" aria-hidden="true">HY</span><span><strong>Hana Yulia Putri</strong><small>Siswa Miss Ila</small></span></footer>
           </li>
         </ul>
       </div>
@@ -430,9 +507,9 @@
       <span class="tab lilac">Tiket kelas</span>
       <div class="ticket">
         <div class="ticket-main">
-          <p class="kicker">Sold out</p>
-          <h2>10 kursi sudah terisi!</h2>
-          <div class="seats" role="img" aria-label="10 kursi, semuanya sudah terisi">
+          <p class="kicker">Siapa cepat, dia dapat</p>
+          <h2>Cuma 10 kursi!</h2>
+          <div class="seats" role="img" aria-label="10 kursi">
             <svg style="--n:0" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true"><path d="M7 5h20a3 3 0 0 1 3 3v9H4V8a3 3 0 0 1 3-3Zm-5 14h30v6H2v-6Zm3 7h4v4H5v-4Zm20 0h4v4h-4v-4Z"/></svg>
             <svg style="--n:1" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true"><path d="M7 5h20a3 3 0 0 1 3 3v9H4V8a3 3 0 0 1 3-3Zm-5 14h30v6H2v-6Zm3 7h4v4H5v-4Zm20 0h4v4h-4v-4Z"/></svg>
             <svg style="--n:2" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true"><path d="M7 5h20a3 3 0 0 1 3 3v9H4V8a3 3 0 0 1 3-3Zm-5 14h30v6H2v-6Zm3 7h4v4H5v-4Zm20 0h4v4h-4v-4Z"/></svg>
@@ -444,15 +521,14 @@
             <svg style="--n:8" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true"><path d="M7 5h20a3 3 0 0 1 3 3v9H4V8a3 3 0 0 1 3-3Zm-5 14h30v6H2v-6Zm3 7h4v4H5v-4Zm20 0h4v4h-4v-4Z"/></svg>
             <svg style="--n:9" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true"><path d="M7 5h20a3 3 0 0 1 3 3v9H4V8a3 3 0 0 1 3-3Zm-5 14h30v6H2v-6Zm3 7h4v4H5v-4Zm20 0h4v4h-4v-4Z"/></svg>
           </div>
-          <p>Terima kasih buat yang sudah daftar. <b>Pendaftaran kelas ini sudah ditutup.</b></p>
+          <p>Kelas kecil = <b>lebih banyak giliran ngomong.</b></p>
         </div>
         <div class="ticket-price">
           <p class="kicker">Investasi</p>
           <p class="price"><small>Rp</small><strong>150.000</strong></p>
           <p>8 pertemuan + sertifikat</p>
           <p class="approx">≈ Rp18.750 per pertemuan</p>
-          <span class="stamp" style="margin-top:14px">Sold out</span>
-          <p class="sold-note">Mau ikut kelas berikutnya? <a href="https://wa.link/1k00t6" target="_blank" rel="noreferrer noopener" data-ask>Chat admin Jeya's Club</a></p>
+          <button class="btn sun" type="button" id="ticketCta" data-open-pay="ticket">Amankan kursimu <span class="arrow" aria-hidden="true">→</span></button>
         </div>
       </div>
     </section>
@@ -463,14 +539,32 @@
       <div class="sheet closing">
         <h2>Speak English <em>in 2027.</em></h2>
         <p class="tagline">For real this time.</p>
-        <span class="stamp big">Sold out</span>
-        <p class="lead" style="margin-top:0">Kursi kelas Januari–Februari 2027 sudah habis.</p>
-        <a class="btn sun" href="https://wa.link/1k00t6" target="_blank" rel="noreferrer noopener" data-ask>Tanya admin soal kelas berikutnya <span class="arrow" aria-hidden="true">→</span></a>
+        <button class="btn big sun" type="button" id="closingCta" data-open-pay="closing">Amankan kursimu sekarang <span class="arrow" aria-hidden="true">→</span></button>
+        <a class="text-link" href="https://wa.link/1k00t6" target="_blank" rel="noreferrer noopener">Masih ada pertanyaan? Chat admin Jeya's Club</a>
       </div>
     </section>
 
   </div>
 </main>
+
+<div class="cta-bar" id="ctaBar" hidden>
+  <p><b>Rp150.000</b>Cuma 10 kursi</p>
+  <button class="btn small sun" type="button" data-open-pay="bar">Amankan kursimu <span class="arrow" aria-hidden="true">→</span></button>
+</div>
+
+<div class="modal" id="payModal" role="dialog" aria-modal="true" aria-labelledby="payTitle" aria-hidden="true">
+  <div class="modal-backdrop" data-close-pay></div>
+  <div class="modal-panel">
+    <div class="modal-head">
+      <strong id="payTitle">Daftar Speaking Class 2027</strong>
+      <div class="modal-tools">
+        <a class="modal-out" id="payOut" target="_blank" rel="noopener">Buka di tab baru ↗</a>
+        <button class="modal-close" type="button" id="payClose" aria-label="Tutup pendaftaran" data-close-pay>&times;</button>
+      </div>
+    </div>
+    <iframe class="modal-frame" id="payFrame" title="Form pendaftaran dan pembayaran Speaking Class 2027" allow="payment"></iframe>
+  </div>
+</div>
 
 <footer id="footer" data-nosnippet>
   <div class="footer-inner">
@@ -532,6 +626,7 @@
 (function () {
   'use strict';
 
+  var PAY_URL = 'https://jeyasclub.myr.id/pl/spesial-awal-tahun-2027-speaking-class-by-jeyas-club-january-february-2027-k5nk';
   var $ = function (id) { return document.getElementById(id); };
   var motionOK = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -539,10 +634,39 @@
     if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
   }
 
-  // Kursi sold out: tombol daftar dan pop-up Mayar dilepas. Yang tersisa hanya link chat admin.
-  Array.prototype.forEach.call(document.querySelectorAll('[data-ask]'), function (a) {
-    a.addEventListener('click', function () { track('speaking2027_ask_next_class'); });
+  /* ── POP-UP MAYAR ── */
+  var modal = $('payModal'), frame = $('payFrame');
+  var lastFocus = null;
+  $('payOut').href = PAY_URL;
+
+  function openPay(from) {
+    lastFocus = document.activeElement;
+    frame.src = PAY_URL + '?iframe=true';
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');
+    updateBar();
+    $('payClose').focus();
+    track('speaking2027_cta_click', { position: from });
+  }
+
+  function closePay() {
+    if (!modal.classList.contains('open')) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('modal-open');
+    frame.removeAttribute('src'); // kosongkan supaya sesi form tidak jalan di belakang layar
+    updateBar();
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-open-pay]'), function (b) {
+    b.addEventListener('click', function () { openPay(b.dataset.openPay); });
   });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close-pay]'), function (b) {
+    b.addEventListener('click', closePay);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePay(); });
 
   /* ── MIKROFON: tiap tap, si penguin mengucapkan kalimat baru ── */
   var lines = ['Hello, 2027!', 'Nice to meet you!', 'My name is…', 'I can do this!', "Let's speak English!"];
@@ -560,7 +684,19 @@
     track('speaking2027_mic_tap', { line: lineIndex });
   });
 
+  /* ── BAR CTA: muncul saat tombol di halaman tidak terlihat ── */
+  var inViewCtas = new Set();
+  function updateBar() {
+    $('ctaBar').hidden = inViewCtas.size > 0 || modal.classList.contains('open');
+  }
+
   if ('IntersectionObserver' in window) {
+    var ctaIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) inViewCtas.add(e.target); else inViewCtas.delete(e.target); });
+      updateBar();
+    });
+    ['heroCta', 'ticketCta', 'closingCta'].forEach(function (id) { ctaIO.observe($(id)); });
+
     /* ── Bagian di bawah layar baru "berdiri" saat digulir masuk ── */
     if (motionOK) {
       var revealIO = new IntersectionObserver(function (entries) {
