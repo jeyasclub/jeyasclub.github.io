@@ -13,6 +13,8 @@ routes = [
   { pattern = "jeyasclub.com/api/download/300-toefl-vocabulary*", zone_name = "jeyasclub.com" },
   { pattern = "www.jeyasclub.com/api/download/study-sheet-100-english-challenges*", zone_name = "jeyasclub.com" },
   { pattern = "jeyasclub.com/api/download/study-sheet-100-english-challenges*", zone_name = "jeyasclub.com" },
+  { pattern = "www.jeyasclub.com/api/speaking2027-seats*", zone_name = "jeyasclub.com" },
+  { pattern = "jeyasclub.com/api/speaking2027-seats*", zone_name = "jeyasclub.com" },
   { pattern = "www.jeyasclub.com/sitemap-articles.xml", zone_name = "jeyasclub.com" },
   { pattern = "jeyasclub.com/sitemap-articles.xml", zone_name = "jeyasclub.com" }
 ]
@@ -24,3 +26,8 @@ id = "762740e31a4f46bfbcbebfa73bcc7f97"
 [vars]
 MAYAR_VOCAQUIZ_PRODUCT_ID = "438ca8"
 MAYAR_ACCENT_TEST_PRODUCT_ID = "62d826dc-8c5e-40ac-a0a8-fb2c128a347a"
+# Speaking Class 2027, Group 2 (payment link ...-k5nk). The Mayar webhook logs its sales, and
+# /api/speaking2027-seats answers with capacity minus (logged sales + SPEAKING2027_SOLD_BEFORE_TRACKING).
+MAYAR_SPEAKING2027_PRODUCT_ID = "888b4ab9-49c9-4844-b17c-92971ab5142e"
+# Seats already paid before the webhook started logging this product (0 on 2026-12-24).
+SPEAKING2027_SOLD_BEFORE_TRACKING = "0"

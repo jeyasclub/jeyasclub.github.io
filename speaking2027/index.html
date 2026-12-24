@@ -337,6 +337,12 @@
   .cta-bar p b { color:var(--ink); }
   .cta-bar .btn { box-shadow:0 3px 0 var(--ink); }
   .cta-bar .btn:focus-visible { outline-color:var(--ink); }
+  /* Sisa kursi: angkanya diambil dari Mayar lewat /api/speaking2027-seats */
+  .seats svg.taken { color:#c9cfdd; }
+  .ticket-main p.seats-left { width:fit-content; margin:-4px 0 12px; padding:3px 12px 4px; border:2.5px solid var(--edge); border-radius:999px; background:var(--butter); color:var(--ink); font-family:var(--display); font-size:15px; font-weight:600; }
+  #seatsLeft { display:block; }
+  #seatsLeft.few, .ticket-main p.seats-left.few { color:#b8322a; font-weight:700; }
+  .btn.soldout, .btn.soldout:hover, .btn.soldout:active { background:#e3e6ee; color:var(--ink-soft); cursor:not-allowed; transform:none; }
   /* Lima testimoni: yang paling panjang mengambil dua kolom */
   .testi:nth-child(4) { rotate:.8deg; }
   .testi:nth-child(5) { rotate:-.9deg; }
@@ -510,7 +516,7 @@
         <div class="ticket-main">
           <p class="kicker">Siapa cepat, dia dapat</p>
           <h2>Cuma 10 kursi!</h2>
-          <div class="seats" role="img" aria-label="10 kursi">
+          <div class="seats" id="seatIcons" role="img" aria-label="10 kursi">
             <svg style="--n:0" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true"><path d="M7 5h20a3 3 0 0 1 3 3v9H4V8a3 3 0 0 1 3-3Zm-5 14h30v6H2v-6Zm3 7h4v4H5v-4Zm20 0h4v4h-4v-4Z"/></svg>
             <svg style="--n:1" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true"><path d="M7 5h20a3 3 0 0 1 3 3v9H4V8a3 3 0 0 1 3-3Zm-5 14h30v6H2v-6Zm3 7h4v4H5v-4Zm20 0h4v4h-4v-4Z"/></svg>
             <svg style="--n:2" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true"><path d="M7 5h20a3 3 0 0 1 3 3v9H4V8a3 3 0 0 1 3-3Zm-5 14h30v6H2v-6Zm3 7h4v4H5v-4Zm20 0h4v4h-4v-4Z"/></svg>
@@ -522,6 +528,7 @@
             <svg style="--n:8" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true"><path d="M7 5h20a3 3 0 0 1 3 3v9H4V8a3 3 0 0 1 3-3Zm-5 14h30v6H2v-6Zm3 7h4v4H5v-4Zm20 0h4v4h-4v-4Z"/></svg>
             <svg style="--n:9" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true"><path d="M7 5h20a3 3 0 0 1 3 3v9H4V8a3 3 0 0 1 3-3Zm-5 14h30v6H2v-6Zm3 7h4v4H5v-4Zm20 0h4v4h-4v-4Z"/></svg>
           </div>
+          <p class="seats-left" id="ticketSeatsLeft" hidden></p>
           <p>Kelas kecil = <b>lebih banyak giliran ngomong.</b></p>
         </div>
         <div class="ticket-price">
@@ -549,7 +556,7 @@
 </main>
 
 <div class="cta-bar" id="ctaBar" hidden>
-  <p><b>Rp150.000</b>Cuma 10 kursi</p>
+  <p><b>Rp150.000</b><span id="seatsLeft" aria-live="polite">Cuma 10 kursi</span></p>
   <button class="btn small sun" type="button" data-open-pay="bar">Amankan kursimu <span class="arrow" aria-hidden="true">→</span></button>
 </div>
 
@@ -638,9 +645,11 @@
   /* ── POP-UP MAYAR ── */
   var modal = $('payModal'), frame = $('payFrame');
   var lastFocus = null;
+  var soldOut = false;
   $('payOut').href = PAY_URL;
 
   function openPay(from) {
+    if (soldOut) return;
     lastFocus = document.activeElement;
     frame.src = PAY_URL + '?iframe=true';
     modal.classList.add('open');
@@ -668,6 +677,52 @@
     b.addEventListener('click', closePay);
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePay(); });
+
+  /* ── SISA KURSI ──
+     Webhook Mayar mencatat tiap pembayaran; Worker situs menghitungnya dan mengirim { capacity, sold, remaining }.
+     Kalau permintaannya gagal, teks bawaan ("Cuma 10 kursi") dan tombol daftar tetap seperti semula. */
+  function applySeats(data) {
+    if (!data || data.ok !== true || !Number.isInteger(data.remaining) || !Number.isInteger(data.capacity) || data.capacity < 1) return;
+    var left = Math.max(0, Math.min(data.capacity, data.remaining));
+    var text = left > 0 ? 'Sisa ' + left + ' kursi tersedia' : 'Kursi sudah penuh';
+    [$('seatsLeft'), $('ticketSeatsLeft')].forEach(function (n) {
+      n.textContent = text;
+      n.hidden = false;
+      n.classList.toggle('few', left > 0 && left <= 3);
+    });
+    var taken = data.capacity - left;
+    Array.prototype.forEach.call($('seatIcons').querySelectorAll('svg'), function (icon, i) { icon.classList.toggle('taken', i < taken); });
+    $('seatIcons').setAttribute('aria-label', left > 0 ? left + ' dari ' + data.capacity + ' kursi masih tersedia' : 'Semua ' + data.capacity + ' kursi sudah terisi');
+    setSoldOut(left === 0);
+  }
+
+  // Kursi habis: tombol daftar dimatikan supaya tidak ada yang membayar kursi ke-11 dari halaman ini.
+  function setSoldOut(on) {
+    if (on === soldOut) return;
+    soldOut = on;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-open-pay]'), function (b) {
+      if (on) {
+        if (!b.dataset.label) b.dataset.label = b.innerHTML;
+        b.textContent = 'Sold out';
+      } else if (b.dataset.label) {
+        b.innerHTML = b.dataset.label;
+      }
+      b.disabled = on;
+      b.classList.toggle('soldout', on);
+    });
+    if (on) closePay();
+  }
+
+  function loadSeats() {
+    if (document.hidden) return;
+    fetch('/api/speaking2027-seats', { headers: { accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(applySeats)
+      .catch(function () { /* biarkan teks bawaan */ });
+  }
+  loadSeats();
+  setInterval(loadSeats, 90000);
+  document.addEventListener('visibilitychange', loadSeats);
 
   /* ── MIKROFON: tiap tap, si penguin mengucapkan kalimat baru ── */
   var lines = ['Hello, 2027!', 'Nice to meet you!', 'My name is…', 'I can do this!', "Let's speak English!"];

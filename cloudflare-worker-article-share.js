@@ -20,10 +20,19 @@ const ENGLISH_CHALLENGES_PRODUCT_SLUG = 'study-sheet-100-english-challenges';
 const ENGLISH_CHALLENGES_COURSE_KEY = 'study-sheet-100-english-challenges';
 const ENGLISH_CHALLENGES_R2_KEY = '100_English_Challenges.xlsx';
 const ENGLISH_CHALLENGES_DOWNLOAD_NAME = '100_English_Challenges.xlsx';
+const SPEAKING2027_PRODUCT_SLUG = 'spesial-awal-tahun-2027-speaking-class-by-jeyas-club-january-february-2027-k5nk';
+const SPEAKING2027_SALE_KEY = 'speaking2027-group2';
+const SPEAKING2027_SALE_NAME = 'Speaking Class 2027 (Group 2)';
+const SPEAKING2027_CAPACITY = 10;
+const SPEAKING2027_SEATS_CACHE_SECONDS = 60;
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const requestUrl = new URL(request.url);
+
+    if (requestUrl.pathname === '/api/speaking2027-seats') {
+      return handleSpeaking2027Seats(request, env, ctx);
+    }
 
     if (requestUrl.pathname === '/api/mayar-vocaquiz-webhook') {
       return handleMayarVocaquizWebhook(request, env);
@@ -134,6 +143,10 @@ async function handleMayarVocaquizWebhook(request, env = {}) {
 
   if (status && !['success', 'paid', 'settlement', 'settled', 'completed', 'created', 'true'].includes(status)) {
     return jsonResponse({ ok: true, ignored: true, reason: 'unpaid_status', status });
+  }
+
+  if (isSpeaking2027Payment({ productName, productUrl, productId }, env)) {
+    return logSpeaking2027Sale(env, { customerEmail, transactionId, amount, payload: data });
   }
 
   const isVocaquiz = isVocaquizPayment({ productName, productUrl, productId }, env);
@@ -506,6 +519,141 @@ function isEnglishChallengesPayment({ productName, productUrl, productId }, env 
   const haystack = `${productName} ${productUrl}`.toLowerCase();
   return haystack.includes(ENGLISH_CHALLENGES_PRODUCT_SLUG)
     || (haystack.includes('100') && haystack.includes('english') && haystack.includes('challenges'));
+}
+
+// Speaking Class 2027 (Group 2) is the payment link ending in -k5nk. Group 1 has the same name
+// without "BATCH 2" and a link without that suffix, so it never matches here.
+function isSpeaking2027Payment({ productName, productUrl, productId }, env = {}) {
+  const configuredProductId = cleanText(env.MAYAR_SPEAKING2027_PRODUCT_ID || '');
+  if (configuredProductId && productId === configuredProductId) return true;
+
+  const haystack = `${productName} ${productUrl}`.toLowerCase();
+  return haystack.includes(SPEAKING2027_PRODUCT_SLUG)
+    || (haystack.includes('batch 2') && haystack.includes('speaking class') && haystack.includes('2027'));
+}
+
+// Same sales log the other Mayar products use (mayar_product_sales), under its own product key.
+// The admin sale counts list a fixed set of products, so this key does not show up there.
+async function logSpeaking2027Sale(env = {}, sale = {}) {
+  const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceRoleKey) {
+    return jsonResponse({ ok: false, error: 'missing_supabase_service_role_key' }, 500);
+  }
+
+  const saleLog = await logMayarProductSale(env, serviceRoleKey, {
+    productKey: SPEAKING2027_SALE_KEY,
+    productName: SPEAKING2027_SALE_NAME,
+    customerEmail: sale.customerEmail,
+    transactionId: sale.transactionId,
+    amount: sale.amount,
+    payload: sale.payload,
+  });
+
+  // A sale that was not written leaves the seat count one short, so tell Mayar it failed.
+  if (!saleLog.ok || (saleLog.result && saleLog.result.ok === false)) {
+    return jsonResponse({ ok: false, error: 'sale_log_failed', product: SPEAKING2027_SALE_KEY, saleLog }, 500);
+  }
+
+  // Let the landing page pick up the new count without waiting for the cached answer to expire.
+  try {
+    if (typeof caches !== 'undefined') await caches.default.delete(speaking2027SeatsCacheKey());
+  } catch {
+    // the cached count expires on its own within a minute
+  }
+
+  return jsonResponse({ ok: true, product: SPEAKING2027_SALE_KEY, saleLog });
+}
+
+function speaking2027SeatsCacheKey() {
+  return new Request(`${SITE_URL}/api/speaking2027-seats`, { method: 'GET' });
+}
+
+// Seats left for the Speaking Class 2027 landing page.
+// sold = sales logged by the Mayar webhook + SPEAKING2027_SOLD_BEFORE_TRACKING (seats that were
+// already paid before the webhook started logging this product). Until that number is set the
+// endpoint answers not_configured, so the page keeps its default text instead of a wrong count.
+async function handleSpeaking2027Seats(request, env = {}, ctx) {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: corsHeaders() });
+  }
+  if (request.method !== 'GET') {
+    return seatsResponse({ ok: false, error: 'method_not_allowed' }, 405);
+  }
+
+  // One database lookup per minute at most, however many visitors are on the page.
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const cacheKey = speaking2027SeatsCacheKey();
+  if (cache) {
+    const cached = await cache.match(cacheKey);
+    if (cached) return cached;
+  }
+
+  const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY || '';
+  if (!serviceRoleKey) {
+    return seatsResponse({ ok: false, error: 'not_configured' }, 503);
+  }
+
+  let tracked;
+  try {
+    tracked = await countLoggedMayarSales(serviceRoleKey, SPEAKING2027_SALE_KEY);
+  } catch (error) {
+    return seatsResponse({ ok: false, error: 'count_unavailable' }, 502);
+  }
+
+  const soldBefore = parseSeatCount(env.SPEAKING2027_SOLD_BEFORE_TRACKING);
+  if (soldBefore === null) {
+    return seatsResponse({ ok: false, error: 'not_configured', tracked }, 503);
+  }
+
+  const capacity = SPEAKING2027_CAPACITY;
+  const sold = soldBefore + tracked;
+  const response = seatsResponse({
+    ok: true,
+    capacity,
+    sold,
+    remaining: Math.max(0, capacity - sold),
+    updatedAt: new Date().toISOString(),
+  }, 200, SPEAKING2027_SEATS_CACHE_SECONDS);
+  if (cache) {
+    const stored = cache.put(cacheKey, response.clone());
+    if (ctx && ctx.waitUntil) ctx.waitUntil(stored); else await stored;
+  }
+  return response;
+}
+
+// Whole number of seats from a Worker variable; null when it is missing or not a number.
+function parseSeatCount(value) {
+  const text = String(value ?? '').trim();
+  return /^\d{1,3}$/.test(text) ? Number(text) : null;
+}
+
+// Rows in the sales log for one product. PostgREST reports the total in Content-Range ("0-4/5", or "*/0" when empty).
+async function countLoggedMayarSales(serviceRoleKey, productKey) {
+  const url = `${SUPABASE_URL}/rest/v1/mayar_product_sales?select=id&source=eq.mayar&product_key=eq.${encodeURIComponent(productKey)}`;
+  const response = await fetch(url, {
+    method: 'HEAD',
+    headers: {
+      apikey: serviceRoleKey,
+      Authorization: `Bearer ${serviceRoleKey}`,
+      Prefer: 'count=exact',
+    },
+  });
+  if (!response.ok) throw new Error(`supabase_${response.status}`);
+
+  const total = Number((response.headers.get('content-range') || '').split('/')[1]);
+  if (!Number.isInteger(total) || total < 0) throw new Error('supabase_count_missing');
+  return total;
+}
+
+function seatsResponse(body, status = 200, maxAge = 0) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      ...corsHeaders(),
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': maxAge > 0 ? `public, max-age=${maxAge}` : 'no-store',
+    },
+  });
 }
 
 function jsonResponse(body, status = 200) {
