@@ -165,11 +165,11 @@
   .article-shell {
     background: linear-gradient(180deg, #eef5ff 0%, #ffffff 280px);
     min-height: calc(100vh - 64px);
-    padding: 48px 24px 76px;
+    padding: 30px 24px 76px;
   }
 
   .article-wrap {
-    width: min(860px, 100%);
+    width: min(1100px, 100%);
     margin: 0 auto;
   }
 
@@ -183,80 +183,269 @@
     margin-bottom: 22px;
   }
 
-  .article-header {
-    margin-bottom: 26px;
-  }
-
-  .article-header-row {
+  /* Breadcrumb + header */
+  .article-crumbs {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 18px;
-  }
-
-  .share-btn {
-    flex: 0 0 auto;
-    min-height: 42px;
-    padding: 11px 16px;
-    border: 1px solid rgba(26, 111, 232, 0.18);
-    border-radius: 14px;
-    background: var(--blue);
-    color: var(--white);
-    font-family: inherit;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    color: var(--text-muted);
     font-size: 13px;
-    font-weight: 900;
-    cursor: pointer;
-    box-shadow: 0 12px 24px rgba(26, 111, 232, 0.2);
-    transition: background 0.2s, transform 0.2s;
+    font-weight: 600;
   }
 
-  .share-btn:hover {
-    background: #1558c0;
-    transform: translateY(-1px);
-  }
+  .article-crumbs a { color: var(--text-muted); text-decoration: none; }
+  .article-crumbs a:hover { color: var(--blue); }
+  .article-crumbs a:last-child { color: var(--blue); font-weight: 800; }
 
-  .article-label {
-    display: inline-flex;
-    color: var(--blue);
-    font-size: 12px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    margin-bottom: 12px;
+  .article-header {
+    margin-bottom: 30px;
   }
 
   h1 {
     color: var(--text);
-    font-size: clamp(32px, 6vw, 56px);
+    font-size: clamp(28px, 4.2vw, 44px);
     font-weight: 900;
-    line-height: 1.08;
+    line-height: 1.16;
+    letter-spacing: -0.01em;
     margin-bottom: 14px;
-    overflow-wrap: anywhere;
+    max-width: 900px;
+    overflow-wrap: break-word;
+    text-wrap: balance;
   }
 
-  .article-meta {
-    color: var(--text-muted);
-    font-size: 14px;
+  .article-dek {
+    color: #475569;
+    font-size: clamp(16px, 1.8vw, 18.5px);
     line-height: 1.7;
+    max-width: 760px;
+    margin-bottom: 22px;
+  }
+
+  .article-byline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    padding-top: 18px;
+    border-top: 1.5px solid var(--border);
   }
 
   .article-author {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    margin-top: 14px;
-    color: var(--text);
-    font-size: 13px;
-    font-weight: 800;
+    gap: 12px;
+    min-width: 0;
   }
 
   .article-author img {
-    width: 38px;
-    height: 38px;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     object-fit: cover;
     border: 1.5px solid var(--border);
     background: var(--blue-light);
+  }
+
+  .article-author strong {
+    display: block;
+    color: var(--text);
+    font-size: 14.5px;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  .article-author span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .article-share {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .article-share-label {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-right: 2px;
+  }
+
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 7px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    background: var(--white);
+    color: #334155;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+
+  .share-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .share-btn.copied { background: var(--blue); border-color: var(--blue); color: var(--white); }
+  .share-btn:focus-visible, .toc a:focus-visible { outline: 3px solid rgba(26,111,232,0.35); outline-offset: 2px; }
+
+  /* Reading column + side rail */
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 60px;
+    align-items: start;
+  }
+
+  .article-layout.no-rail { grid-template-columns: minmax(0, 760px); justify-content: center; }
+  .article-layout.no-rail .article-rail { display: none; }
+  .article-main { min-width: 0; }
+
+  .article-rail {
+    position: sticky;
+    top: 88px;
+    display: grid;
+    gap: 30px;
+    max-height: calc(100vh - 108px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding-right: 4px;
+  }
+
+  .rail-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1.3;
+    padding-bottom: 10px;
+    margin-bottom: 4px;
+    border-bottom: 1.5px solid var(--border);
+  }
+
+  .rail-title::before {
+    content: '';
+    flex: 0 0 4px;
+    height: 17px;
+    border-radius: 3px;
+    background: var(--blue);
+  }
+
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+
+  .toc a {
+    display: block;
+    padding: 7px 0 7px 13px;
+    border-left: 2px solid var(--border);
+    color: #475569;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .toc li.sub a { padding-left: 26px; font-weight: 500; }
+  .toc a:hover { color: var(--blue); }
+  .toc a.active { border-left-color: var(--blue); color: var(--blue); font-weight: 800; }
+
+  .toc-inline {
+    display: none;
+    margin-bottom: 26px;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    background: var(--white);
+  }
+
+  .toc-inline summary {
+    padding: 13px 16px;
+    color: var(--text);
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .toc-inline ol { padding: 0 16px 12px; }
+
+  .rail-row {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .rail-row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+  .rail-thumb, .more-thumb {
+    background: var(--blue-light);
+    overflow: hidden;
+  }
+
+  .rail-thumb { aspect-ratio: 4 / 3; border-radius: 10px; }
+  .rail-thumb img, .more-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .rail-row h3, .more-card h3 {
+    color: var(--text);
+    font-weight: 800;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: color 0.2s;
+  }
+
+  .rail-row h3 { font-size: 13.5px; line-height: 1.42; -webkit-line-clamp: 3; }
+  .rail-row:hover h3, .more-card:hover h3 { color: var(--blue); }
+  .rail-date { display: block; margin-top: 5px; color: var(--text-muted); font-size: 11.5px; font-weight: 500; }
+
+  /* "Baca juga" under the article */
+  .article-more {
+    margin-top: 56px;
+    padding-top: 34px;
+    border-top: 1.5px solid var(--border);
+  }
+
+  .article-more .rail-title { font-size: clamp(19px, 2.4vw, 24px); border-bottom: 0; margin-bottom: 14px; }
+  .article-more .rail-title::before { flex-basis: 5px; height: 22px; }
+
+  .more-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .more-card { display: block; color: inherit; text-decoration: none; }
+  .more-thumb { aspect-ratio: 16 / 9; border-radius: 16px; margin-bottom: 12px; }
+  .more-card h3 { font-size: 16px; line-height: 1.4; -webkit-line-clamp: 3; }
+
+  .article-label {
+    display: inline-flex;
+    color: var(--blue);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
   }
 
   .writer-license {
@@ -392,9 +581,8 @@
 
   .article-cover {
     width: 100%;
-    max-width: 760px;
     aspect-ratio: 16 / 9;
-    margin: 0 auto 30px;
+    margin: 0 0 30px;
     border-radius: 22px;
     background: var(--blue-light);
     overflow: hidden;
@@ -409,47 +597,73 @@
   }
 
   .article-body {
-    color: #334155;
-    font-size: 16px;
-    line-height: 1.95;
-    text-align: justify;
-    overflow-wrap: anywhere;
-    word-break: break-word;
+    color: #27303f;
+    font-size: 17px;
+    line-height: 1.85;
+    text-align: left;
+    overflow-wrap: break-word;
   }
 
   .article-body p {
-    margin-bottom: 18px;
+    margin-bottom: 20px;
     max-width: 100%;
-    text-align: justify;
   }
 
   .article-body div {
     margin-bottom: 14px;
     max-width: 100%;
-    text-align: justify;
   }
+
+  .article-body > :last-child { margin-bottom: 0; }
 
   .article-body h2 {
     color: var(--text);
-    font-size: clamp(22px, 3vw, 30px);
-    line-height: 1.25;
+    font-size: clamp(22px, 2.6vw, 27px);
+    line-height: 1.3;
     font-weight: 900;
-    margin: 34px 0 14px;
-    overflow-wrap: anywhere;
+    margin: 40px 0 14px;
+    overflow-wrap: break-word;
+    scroll-margin-top: 88px;
   }
 
-  .article-body ul {
+  .article-body h3 {
+    color: var(--text);
+    font-size: clamp(18px, 2.1vw, 20.5px);
+    line-height: 1.4;
+    font-weight: 800;
+    margin: 32px 0 10px;
+    overflow-wrap: break-word;
+    scroll-margin-top: 88px;
+  }
+
+  .article-body > h2:first-child, .article-body > h3:first-child { margin-top: 0; }
+  .article-body strong, .article-body b { color: var(--text); font-weight: 700; }
+  .article-body a { color: var(--blue); font-weight: 600; text-underline-offset: 3px; }
+
+  .article-body .article-epigraph {
+    color: #475569;
+    font-size: 18.5px;
+    line-height: 1.7;
+    padding-left: 18px;
+    border-left: 3px solid var(--blue);
+    margin-bottom: 26px;
+  }
+
+  .article-body ul, .article-body ol {
     display: grid;
     gap: 8px;
-    margin: 0 0 22px 22px;
-    padding-left: 18px;
+    margin: 0 0 22px 4px;
+    padding-left: 22px;
   }
 
   .article-body li {
     padding-left: 4px;
-    overflow-wrap: anywhere;
-    text-align: justify;
+    overflow-wrap: break-word;
   }
+
+  .article-body li::marker { color: var(--blue); font-weight: 700; }
+  .article-body li > p:last-child { margin-bottom: 0; }
+  .article-body blockquote > :last-child { margin-bottom: 0; }
 
   .article-body .lead-note,
   .article-body .info-card,
@@ -677,7 +891,7 @@
     color: #102a43;
     font-weight: 600;
     overflow-wrap: anywhere;
-    text-align: justify;
+    text-align: left;
   }
 
   .article-empty {
@@ -798,10 +1012,6 @@
     .nav-links { display: none; }
     .nav-hamburger { display: flex; }
     .article-shell { padding: 34px 16px 56px; }
-    .article-header-row {
-      flex-direction: column;
-      gap: 14px;
-    }
     .article-cover { border-radius: 16px; }
     .article-body {
       font-size: 15px;
@@ -1061,6 +1271,35 @@
   footer#footer .social-link img { width:18px; height:18px; object-fit:contain; display:block; }
   footer#footer .social-link:hover { background:var(--blue-light,#E8F1FD); transform:translateY(-2px); }
   @media (max-width:768px) { footer#footer .footer-top { grid-template-columns:1fr; gap:24px; } footer#footer .footer-tagline { max-width:none; } }
+
+  /* Article page: narrower screens */
+  @media (max-width: 1000px) {
+    .article-layout, .article-layout.no-rail { grid-template-columns: minmax(0, 720px); justify-content: center; gap: 0; }
+    .article-rail { display: none; }
+    .article-header { max-width: 720px; margin-left: auto; margin-right: auto; }
+    .article-crumbs { max-width: 720px; margin-left: auto; margin-right: auto; }
+    .toc-inline { display: block; }
+    .article-more { max-width: 720px; margin-left: auto; margin-right: auto; }
+  }
+
+  @media (max-width: 768px) {
+    .article-shell { padding: 22px 16px 56px; }
+    .article-header { margin-bottom: 22px; }
+    .article-dek { margin-bottom: 18px; }
+    .article-byline { padding-top: 14px; }
+    .article-cover { margin-bottom: 22px; border-radius: 16px; }
+    .article-body { font-size: 16px; line-height: 1.8; }
+    .article-body p { margin-bottom: 18px; }
+    .article-body h2 { font-size: 22px; margin: 32px 0 12px; }
+    .article-body h3 { font-size: 18px; margin: 26px 0 8px; }
+    .article-body .article-epigraph { font-size: 17px; padding-left: 14px; }
+    .article-more { margin-top: 42px; padding-top: 26px; }
+    .more-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .more-card { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: start; padding: 13px 0; border-bottom: 1px solid var(--border); }
+    .more-card:last-child { border-bottom: 0; }
+    .more-thumb { aspect-ratio: 4 / 3; border-radius: 12px; margin-bottom: 0; }
+    .more-card h3 { font-size: 15px; }
+  }
 </style>
 <!-- Google tag (gtag.js) -->
 </head>
@@ -1212,7 +1451,16 @@
         return fragment;
       }
 
-      const element = document.createElement(node.tagName.toLowerCase());
+      // Content pasted from X or a document marks paragraphs, sub-headings and bold text only
+      // through styling on <span>. Turn those into real elements before the styling is dropped.
+      let tagName = node.tagName.toLowerCase();
+      if (node.tagName === 'SPAN') {
+        const hint = styleHints(node);
+        if (hint.block) tagName = hint.large ? 'h2' : 'p';
+        else if (hint.bold) tagName = 'strong';
+        else if (hint.italic) tagName = 'em';
+      }
+      const element = document.createElement(tagName);
       const classes = String(node.getAttribute('class') || '')
         .split(/\s+/)
         .filter(className => allowedClasses.has(className));
@@ -1232,7 +1480,169 @@
 
     const wrapper = document.createElement('div');
     wrapper.appendChild(fragment);
+    normalizeArticleBody(wrapper);
     return wrapper.innerHTML;
+  }
+
+  function styleHints(node) {
+    const style = String(node.getAttribute('style') || '').toLowerCase();
+    const read = name => {
+      const match = style.match(new RegExp('(?:^|;)\\s*' + name + '\\s*:\\s*([^;]+)'));
+      return match ? match[1].trim() : '';
+    };
+    const classes = String(node.getAttribute('class') || '').split(/\s+/);
+    const weight = read('font-weight');
+    const size = read('font-size');
+    return {
+      block: /^(block|flex|list-item)$/.test(read('display')),
+      bold: weight === 'bold' || weight === 'bolder' || Number(weight) >= 600 || classes.includes('r-b88u0q'),
+      italic: read('font-style') === 'italic',
+      large: (size.endsWith('px') && parseFloat(size) >= 20) || classes.includes('r-adyw6z')
+    };
+  }
+
+  const BODY_BLOCKS = 'p,div,section,h2,h3,ul,ol,blockquote,table';
+  const BODY_INLINE_TAGS = new Set(['SPAN', 'STRONG', 'B', 'EM', 'I', 'U', 'A', 'BR']);
+
+  function isBreak(node) {
+    return node.nodeType === Node.ELEMENT_NODE && node.tagName === 'BR';
+  }
+
+  function isBlankText(node) {
+    return node.nodeType === Node.TEXT_NODE && !node.textContent.replace(/\u00a0/g, ' ').trim();
+  }
+
+  function isInlineNode(node) {
+    if (node.nodeType === Node.TEXT_NODE) return true;
+    return node.nodeType === Node.ELEMENT_NODE && BODY_INLINE_TAGS.has(node.tagName) && !node.querySelector(BODY_BLOCKS);
+  }
+
+  // Tidies editor output into clean blocks: real paragraphs instead of <br><br> runs and empty
+  // spacer blocks, and a bold line standing on its own becomes a sub-heading.
+  // Hand-built articles (the ones using the layout classes) are left exactly as written.
+  function normalizeArticleBody(wrapper) {
+    if (wrapper.querySelector('[class]')) return;
+
+    wrapper.querySelectorAll('span').forEach(span => span.replaceWith(...span.childNodes));
+
+    for (let pass = 0; pass < 3; pass += 1) {
+      wrapper.querySelectorAll('b,strong,em,i,u,a').forEach(element => {
+        while (element.firstChild && (isBreak(element.firstChild) || isBlankText(element.firstChild))) element.before(element.firstChild);
+        while (element.lastChild && isBreak(element.lastChild)) element.after(element.lastChild);
+        if (!element.textContent.trim()) element.replaceWith(...element.childNodes);
+      });
+    }
+
+    wrapper.querySelectorAll('h2,h3').forEach(heading => {
+      heading.querySelectorAll('p,div,section,h2,h3').forEach(inner => inner.replaceWith(...inner.childNodes));
+      const text = heading.textContent.replace(/\s+/g, ' ').trim();
+      if (!text) { heading.remove(); return; }
+      if (text.length > 120) {
+        // Too long to be a heading: an opening quote or a whole sentence set as a title.
+        const paragraph = document.createElement('p');
+        paragraph.className = 'article-epigraph';
+        paragraph.append(...heading.childNodes);
+        heading.replaceWith(paragraph);
+      }
+    });
+
+    wrapper.replaceChildren(...toBodyBlocks(wrapper));
+  }
+
+  function toBodyBlocks(container) {
+    const blocks = [];
+    let run = [];
+    const flush = () => { blocks.push(...runToParagraphs(run)); run = []; };
+
+    [...container.childNodes].forEach(child => {
+      if (isInlineNode(child)) { run.push(child); return; }
+      if (child.nodeType !== Node.ELEMENT_NODE) return;
+      flush();
+
+      const tag = child.tagName;
+      if (child.classList.contains('article-epigraph')) { blocks.push(child); return; }
+      if (tag === 'DIV' || tag === 'SECTION' || tag === 'P' || BODY_INLINE_TAGS.has(tag)) { blocks.push(...toBodyBlocks(child)); return; }
+      if (tag === 'BLOCKQUOTE') {
+        const inner = toBodyBlocks(child);
+        if (inner.length) { child.replaceChildren(...inner); blocks.push(child); }
+        return;
+      }
+      if (tag === 'UL' || tag === 'OL') {
+        [...child.children].forEach(item => {
+          while (item.firstChild && (isBreak(item.firstChild) || isBlankText(item.firstChild))) item.firstChild.remove();
+          while (item.lastChild && (isBreak(item.lastChild) || isBlankText(item.lastChild))) item.lastChild.remove();
+          if (!item.textContent.trim()) item.remove();
+        });
+        if (child.children.length) blocks.push(child);
+        return;
+      }
+      if ((tag === 'H2' || tag === 'H3') && !child.textContent.trim()) return;
+      blocks.push(child);
+    });
+
+    flush();
+    return blocks;
+  }
+
+  // Splits a run of inline content at blank lines (two or more <br>) into paragraphs.
+  function runToParagraphs(nodes) {
+    const result = [];
+    let current = [];
+
+    const close = () => {
+      while (current.length && (isBreak(current[0]) || isBlankText(current[0]))) current.shift();
+      while (current.length && (isBreak(current[current.length - 1]) || isBlankText(current[current.length - 1]))) current.pop();
+      if (current.some(node => node.textContent.replace(/\u00a0/g, ' ').trim())) {
+        const paragraph = document.createElement('p');
+        paragraph.append(...current);
+        result.push(...promoteBoldLead(paragraph));
+      }
+      current = [];
+    };
+
+    for (let index = 0; index < nodes.length; index += 1) {
+      const node = nodes[index];
+      if (isBreak(node)) {
+        let next = index;
+        let breaks = 0;
+        while (next < nodes.length && (isBreak(nodes[next]) || isBlankText(nodes[next]))) {
+          if (isBreak(nodes[next])) breaks += 1;
+          next += 1;
+        }
+        if (breaks >= 2) { close(); index = next - 1; continue; }
+      }
+      current.push(node);
+    }
+
+    close();
+    return result;
+  }
+
+  // "<b>1. Judul bagian</b><br>isi…" or a paragraph that is only a short bold line: the bold
+  // part is a sub-heading in everything but markup, so give it the markup.
+  function promoteBoldLead(paragraph) {
+    const nodes = [...paragraph.childNodes];
+    const first = nodes[0];
+    if (!first || first.nodeType !== Node.ELEMENT_NODE || !/^(B|STRONG)$/.test(first.tagName)) return [paragraph];
+
+    const title = first.textContent.replace(/\s+/g, ' ').trim();
+    if (title.length < 3 || title.length > 100) return [paragraph];
+
+    let index = 1;
+    let tail = '';
+    while (index < nodes.length && nodes[index].nodeType === Node.TEXT_NODE) { tail += nodes[index].textContent; index += 1; }
+    tail = tail.replace(/\u00a0/g, ' ').trim();
+    if (tail.length > 2) return [paragraph];
+    if (index < nodes.length && !isBreak(nodes[index])) return [paragraph];
+
+    const heading = document.createElement('h3');
+    heading.textContent = title + tail;
+    const rest = nodes.slice(index + 1);
+    if (!rest.some(node => node.textContent.trim())) return [heading];
+
+    const body = document.createElement('p');
+    body.append(...rest);
+    return [heading, body];
   }
 
   function renderBody(body) {
@@ -1312,6 +1722,38 @@
     }
 
     return blocks.join('');
+  }
+
+  const FALLBACK_IMAGE = '../../assets/cover.png';
+
+  function articleTime(article) {
+    const time = Date.parse(article.created_at || article.createdAt || '');
+    return Number.isFinite(time) ? time : 0;
+  }
+
+  function shortDate(article) {
+    const time = articleTime(article);
+    return time ? new Date(time).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  }
+
+  function readTime(article) {
+    const words = String(article.body || '').replace(/<[^>]*>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+    return words >= 60 ? `${Math.max(1, Math.round(words / 200))} menit baca` : '';
+  }
+
+  // The excerpt is shown under the title unless the article already opens with the same words.
+  function standfirst(article) {
+    const excerpt = String(article.excerpt || '').trim();
+    if (!excerpt) return '';
+    const plain = value => String(value).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const opening = plain(stripHTML(article.body)).slice(0, 700);
+    return opening.includes(plain(excerpt).slice(0, 60)) ? '' : excerpt;
+  }
+
+  function shareUrl(article) {
+    const url = new URL('/artikel/share', 'https://www.jeyasclub.com');
+    url.searchParams.set('id', article.id || articleId);
+    return url.href;
   }
 
   function formatDate(value) {
@@ -1401,24 +1843,25 @@
   }
 
   function copyArticleUrl(button, article) {
-    const url = new URL('/artikel/share', 'https://www.jeyasclub.com');
-    url.searchParams.set('id', article.id || articleId);
+    const url = shareUrl(article);
     const originalText = button.textContent;
 
     function showCopied() {
-      button.textContent = 'URL Tersalin';
+      button.textContent = 'Link tersalin';
+      button.classList.add('copied');
       window.setTimeout(() => {
         button.textContent = originalText;
+        button.classList.remove('copied');
       }, 1800);
     }
 
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(url.href).then(showCopied).catch(() => {});
+      navigator.clipboard.writeText(url).then(showCopied).catch(() => {});
       return;
     }
 
     const input = document.createElement('input');
-    input.value = url.href;
+    input.value = url;
     document.body.appendChild(input);
     input.select();
     document.execCommand('copy');
@@ -1500,41 +1943,196 @@
     return { profile, articleCount };
   }
 
-  async function renderArticle(article) {
+  function thumbHTML(className, image) {
+    return `<div class="${className}"><img src="${escapeHTML(image || FALLBACK_IMAGE)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'"></div>`;
+  }
+
+  function renderArticle(article) {
     const title = escapeHTML(article.title || 'Untitled Article');
     const category = escapeHTML(article.category || 'Artikel');
-    const image = escapeHTML(article.image || '../../assets/cover.png');
-    const createdAt = formatDate(article.created_at || article.createdAt);
-    const writerData = await getWriterLicenseData(article);
-    const profile = writerData.profile;
-    const authorName = escapeHTML((profile && profile.display_name) || article.author_name || 'Jeya\'s Club Team');
-    const authorAvatar = escapeHTML((profile && profile.avatar_url) || article.author_avatar || '../../assets/blank.png');
+    const categoryUrl = `/artikel/?kategori=${encodeURIComponent(article.category || '')}`;
+    const image = escapeHTML(article.image || FALLBACK_IMAGE);
+    const authorName = escapeHTML(article.author_name || 'Jeya\'s Club Team');
+    const authorAvatar = escapeHTML(article.author_avatar || '../../assets/blank.png');
+    const meta = [formatDate(article.created_at || article.createdAt), readTime(article)].filter(Boolean).join(' · ');
+    const dek = standfirst(article);
+    const share = shareUrl(article);
+    const shareText = article.title || 'Artikel Jeya\'s Club';
 
     updateArticleMeta(article);
 
     articleDetail.innerHTML = `
-      <a class="back-link" href="/artikel/">← Kembali ke Artikel</a>
+      <div class="article-crumbs" role="navigation" aria-label="Breadcrumb">
+        <a href="/artikel/">Artikel</a>
+        <span aria-hidden="true">›</span>
+        ${article.category ? `<a href="${categoryUrl}">${category}</a>` : `<span>${category}</span>`}
+      </div>
       <header class="article-header">
-        <span class="article-label">${category}</span>
-        <div class="article-header-row">
-          <h1>${title}</h1>
-          <button class="share-btn" type="button" data-share-article>Share</button>
-        </div>
-        <div class="article-meta">${createdAt ? `Dipublikasikan ${createdAt}` : "Jeya's Club Article"}</div>
-        <div class="article-author">
-          <img src="${authorAvatar}" alt="${authorName}" loading="lazy" decoding="async">
-          <span>Ditulis oleh ${authorName}</span>
+        <h1>${title}</h1>
+        ${dek ? `<p class="article-dek">${escapeHTML(dek)}</p>` : ''}
+        <div class="article-byline">
+          <div class="article-author">
+            <img src="${authorAvatar}" alt="" decoding="async" data-author-avatar>
+            <div>
+              <strong data-author-name>${authorName}</strong>
+              <span>${meta || "Jeya's Club Article"}</span>
+            </div>
+          </div>
+          <div class="article-share">
+            <span class="article-share-label">Bagikan</span>
+            <a class="share-btn" href="https://wa.me/?text=${encodeURIComponent(`${shareText} ${share}`)}" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="share-btn" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(share)}" target="_blank" rel="noopener">X</a>
+            <button class="share-btn" type="button" data-share-article>Salin link</button>
+          </div>
         </div>
       </header>
-      <figure class="article-cover">
-        <img src="${image}" alt="${title}" loading="eager" decoding="async">
-      </figure>
-      <div class="article-body">${renderBody(article.body)}</div>
-      ${renderWriterLicense(profile, article, writerData.articleCount)}
+      <div class="article-layout">
+        <div class="article-main">
+          <figure class="article-cover">
+            <img src="${image}" alt="${title}" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'">
+          </figure>
+          <details class="toc toc-inline" id="tocInline" hidden>
+            <summary>Daftar isi</summary>
+          </details>
+          <div class="article-body" id="articleBody">${renderBody(article.body)}</div>
+          <div id="writerLicenseSlot"></div>
+        </div>
+        <aside class="article-rail" id="articleRail" aria-label="Navigasi artikel"></aside>
+      </div>
+      <section class="article-more" id="articleMore" hidden></section>
     `;
 
     const shareButton = articleDetail.querySelector('[data-share-article]');
     shareButton.addEventListener('click', () => copyArticleUrl(shareButton, article));
+
+    buildTableOfContents();
+    updateRailState();
+    loadWriter(article);
+    loadOtherArticles(article);
+  }
+
+  // Sub-headings become a table of contents: beside the article on wide screens, folded above it on small ones.
+  function buildTableOfContents() {
+    const body = document.getElementById('articleBody');
+    // Headings inside summary or tip cards are part of the card, not sections of the article.
+    const headings = [...body.querySelectorAll('h2, h3')].filter(heading => heading.textContent.trim()
+      && !heading.closest('.toc-card, .info-card, .cta-card, .lead-note, .article-grid, .stat-grid'));
+    if (headings.length < 3) return;
+
+    const hasBothLevels = headings.some(heading => heading.tagName === 'H2') && headings.some(heading => heading.tagName === 'H3');
+    const items = headings.map((heading, index) => {
+      heading.id = `bagian-${index + 1}`;
+      const sub = hasBothLevels && heading.tagName === 'H3';
+      return `<li${sub ? ' class="sub"' : ''}><a href="#${heading.id}">${escapeHTML(heading.textContent.replace(/\s+/g, ' ').trim())}</a></li>`;
+    }).join('');
+
+    const inline = document.getElementById('tocInline');
+    inline.insertAdjacentHTML('beforeend', `<ol>${items}</ol>`);
+    inline.hidden = false;
+    inline.addEventListener('click', event => { if (event.target.closest('a')) inline.open = false; });
+
+    const rail = document.getElementById('articleRail');
+    rail.insertAdjacentHTML('afterbegin', `<div class="toc" id="tocRail" role="navigation" aria-label="Daftar isi"><div class="rail-title">Daftar isi</div><ol>${items}</ol></div>`);
+
+    if (!('IntersectionObserver' in window)) return;
+    const links = new Map([...rail.querySelectorAll('#tocRail a')].map(link => [link.getAttribute('href').slice(1), link]));
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        links.forEach(link => link.classList.remove('active'));
+        const link = links.get(entry.target.id);
+        if (link) link.classList.add('active');
+      });
+    }, { rootMargin: '-80px 0px -65% 0px' });
+    headings.forEach(heading => observer.observe(heading));
+  }
+
+  function updateRailState() {
+    const rail = document.getElementById('articleRail');
+    const layout = articleDetail.querySelector('.article-layout');
+    if (rail && layout) layout.classList.toggle('no-rail', rail.children.length === 0);
+  }
+
+  // The writer card needs two more lookups; the article itself does not wait for them.
+  function loadWriter(article) {
+    getWriterLicenseData(article)
+      .catch(() => ({ profile: null, articleCount: 0 }))
+      .then(writerData => {
+        const profile = writerData.profile;
+        const slot = document.getElementById('writerLicenseSlot');
+        if (!slot) return;
+        if (profile && profile.display_name) {
+          const name = articleDetail.querySelector('[data-author-name]');
+          if (name) name.textContent = profile.display_name;
+        }
+        if (profile && profile.avatar_url) {
+          const avatar = articleDetail.querySelector('[data-author-avatar]');
+          if (avatar) avatar.src = profile.avatar_url;
+        }
+        slot.innerHTML = renderWriterLicense(profile, article, writerData.articleCount);
+      });
+  }
+
+  function fetchArticleList() {
+    const fields = 'id,title,category,image,created_at';
+    const remote = fetch(`${supabaseUrl}/rest/v1/articles?select=${fields}&published=eq.true&order=created_at.desc`, {
+      headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${supabaseAnonKey}` }
+    }).then(response => response.ok ? response.json() : []).catch(() => []);
+    const local = fetch('../data/artikel.json').then(response => response.ok ? response.json() : []).catch(() => []);
+
+    return Promise.all([local, remote]).then(([localArticles, remoteArticles]) => {
+      const map = new Map();
+      [...(Array.isArray(localArticles) ? localArticles : []), ...(Array.isArray(remoteArticles) ? remoteArticles : [])].forEach(item => {
+        if (item && item.id) map.set(String(item.id), item);
+      });
+      return [...map.values()].sort((a, b) => articleTime(b) - articleTime(a));
+    });
+  }
+
+  // "Terbaru" in the side rail and "Baca juga" under the article (same topic first).
+  function loadOtherArticles(article) {
+    fetchArticleList().then(list => {
+      const others = list.filter(item => String(item.id) !== String(article.id || articleId));
+      if (!others.length) return;
+
+      const latest = others.slice(0, 4);
+      const rail = document.getElementById('articleRail');
+      if (rail) {
+        rail.insertAdjacentHTML('beforeend', `
+          <section>
+            <div class="rail-title">Terbaru</div>
+            ${latest.map(item => `
+              <a class="rail-row" href="?id=${encodeURIComponent(item.id)}">
+                ${thumbHTML('rail-thumb', item.image)}
+                <div>
+                  <h3>${escapeHTML(item.title || 'Untitled Article')}</h3>
+                  <span class="rail-date">${escapeHTML(shortDate(item))}</span>
+                </div>
+              </a>`).join('')}
+          </section>`);
+        updateRailState();
+      }
+
+      const sameTopic = others.filter(item => item.category && item.category === article.category);
+      const notInRail = item => !latest.includes(item);
+      const picks = [...new Set([...sameTopic.filter(notInRail), ...others.filter(notInRail), ...sameTopic, ...others])].slice(0, 3);
+      const more = document.getElementById('articleMore');
+      if (!more || !picks.length) return;
+      more.innerHTML = `
+        <h2 class="rail-title">Baca juga</h2>
+        <div class="more-grid">
+          ${picks.map(item => `
+            <a class="more-card" href="?id=${encodeURIComponent(item.id)}">
+              ${thumbHTML('more-thumb', item.image)}
+              <div>
+                <span class="article-label">${escapeHTML(item.category || 'Artikel')}</span>
+                <h3>${escapeHTML(item.title || 'Untitled Article')}</h3>
+                <span class="rail-date">${escapeHTML(shortDate(item))}</span>
+              </div>
+            </a>`).join('')}
+        </div>`;
+      more.hidden = false;
+    }).catch(() => {});
   }
 
   function renderNotFound() {
@@ -1572,9 +2170,9 @@
   fetchSupabaseArticle()
     .catch(() => null)
     .then(article => article || fetchLocalArticle())
-    .then(async article => {
+    .then(article => {
       if (article) {
-        await renderArticle(article);
+        renderArticle(article);
       } else {
         renderNotFound();
       }
