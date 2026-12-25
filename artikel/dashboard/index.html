@@ -173,7 +173,8 @@
     margin-top: 24px;
   }
 
-  label {
+  label,
+  .editor-field {
     display: grid;
     gap: 8px;
     color: var(--text);
@@ -251,6 +252,7 @@
     color: var(--text);
     font: inherit;
     font-size: 14px;
+    font-weight: 400;
     line-height: 1.8;
     padding: 14px;
     outline: none;
@@ -869,21 +871,21 @@
             <input id="articleExcerpt" type="text" placeholder="Ringkasan singkat untuk card artikel" required>
           </label>
 
-          <label>
-            Isi Artikel
+          <div class="editor-field">
+            <span id="articleEditorLabel">Isi Artikel</span>
             <div class="editor-wrap">
-              <div class="editor-toolbar" aria-label="Article formatting toolbar">
-                <button class="editor-tool" type="button" data-format="bold" title="Bold"><strong>B</strong></button>
-                <button class="editor-tool" type="button" data-format="italic" title="Italic"><em>I</em></button>
-                <button class="editor-tool" type="button" data-format="underline" title="Underline"><u>U</u></button>
-                <button class="editor-tool" type="button" data-format="subtitle" title="Subtitle">H2</button>
-                <button class="editor-tool" type="button" data-format="bullet" title="Bullet list">• List</button>
-                <button class="editor-tool" type="button" data-format="quote" title="Quote">Quote</button>
+              <div class="editor-toolbar" role="toolbar" aria-label="Format teks Isi Artikel" aria-controls="articleEditor">
+                <button class="editor-tool" type="button" data-format="bold" title="Bold" aria-label="Bold"><strong>B</strong></button>
+                <button class="editor-tool" type="button" data-format="italic" title="Italic" aria-label="Italic"><em>I</em></button>
+                <button class="editor-tool" type="button" data-format="underline" title="Underline" aria-label="Underline"><u>U</u></button>
+                <button class="editor-tool" type="button" data-format="subtitle" title="Subtitle" aria-label="Subtitle (H2)">H2</button>
+                <button class="editor-tool" type="button" data-format="bullet" title="Bullet list" aria-label="Bullet list">• List</button>
+                <button class="editor-tool" type="button" data-format="quote" title="Quote" aria-label="Quote">Quote</button>
               </div>
-              <div class="rich-editor" id="articleEditor" contenteditable="true" data-placeholder="Tulis isi artikel di sini..."></div>
+              <div class="rich-editor" id="articleEditor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Isi Artikel" data-placeholder="Tulis isi artikel di sini..."></div>
               <textarea class="is-hidden-field" id="articleBody" aria-hidden="true"></textarea>
             </div>
-          </label>
+          </div>
 
           <div class="button-row">
             <button class="primary-btn" type="submit" id="submitArticleBtn">Submit &amp; Publish</button>
