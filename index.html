@@ -3817,6 +3817,169 @@
   #english-test .test-card summary:focus-visible { outline:3px solid var(--blue); outline-offset:-4px; border-radius:14px; }
   #english-test .test-card-body { padding:0 18px 20px; }
   @media(max-width:768px) { #english-test .test-accordion { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } #english-test .test-card summary { padding:14px; min-height:84px; } #english-test .test-card h3 { font-size:14px; } }
+  /* SP27-POPUP:START — pop-up promo Speaking Class 2027 di halaman depan */
+  .sp27-pop {
+    --sp-ink:#1c2850; --sp-edge:#0d1532; --sp-night:#243363; --sp-cream:#fbf4e8;
+    --sp-sun:#ffc94a; --sp-sun-deep:#eaa91f; --sp-blue:#3f7fd0; --sp-blue-soft:#9cc0ee; --sp-coral:#ff8370;
+    --sp-display:'Fredoka','Poppins',sans-serif; --sp-spring:cubic-bezier(.34,1.56,.64,1);
+    position:fixed; inset:0; z-index:400; display:none; overflow-y:auto; overscroll-behavior:contain;
+    padding:34px 20px 30px; font-family:'Poppins',sans-serif; -webkit-tap-highlight-color:transparent;
+  }
+  .sp27-pop.open { display:flex; }
+  .sp27-backdrop { position:fixed; inset:0; background:rgba(13,21,50,.68); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); opacity:0; transition:opacity .26s ease; }
+  .sp27-pop.show .sp27-backdrop { opacity:1; }
+
+  .sp27-card {
+    position:relative; margin:auto; width:min(790px,100%);
+    display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); align-items:center; gap:10px;
+    padding:44px 34px 38px 42px;
+    border:3px solid var(--sp-edge); border-radius:28px;
+    background:radial-gradient(120% 95% at 88% 6%, #33488c 0%, var(--sp-night) 58%);
+    color:var(--sp-cream);
+    box-shadow:0 8px 0 var(--sp-edge), 0 34px 90px rgba(4,8,26,.5);
+    transform-origin:50% 100%; opacity:0; outline:none;
+  }
+  .sp27-card::before { content:""; position:absolute; inset:9px; border:2px dashed rgba(251,244,232,.17); border-radius:19px; pointer-events:none; }
+  .sp27-pop.show .sp27-card { opacity:1; animation:sp27-open .62s var(--sp-spring) backwards; }
+
+  .sp27-tab {
+    position:absolute; top:-19px; left:30px; z-index:2; padding:5px 16px 6px;
+    border:3px solid var(--sp-edge); border-radius:12px; background:var(--sp-coral); color:var(--sp-ink);
+    box-shadow:0 3px 0 var(--sp-edge); font-family:var(--sp-display); font-size:14px; font-weight:600;
+    letter-spacing:.05em; line-height:1.3; text-transform:uppercase; white-space:nowrap; rotate:-2deg;
+  }
+  .sp27-close {
+    position:absolute; top:-18px; right:-16px; z-index:3; width:46px; height:46px; padding:0;
+    display:grid; place-items:center; border:3px solid var(--sp-edge); border-radius:50%;
+    background:var(--sp-cream); color:var(--sp-ink); box-shadow:0 4px 0 var(--sp-edge); cursor:pointer;
+    transition:transform .12s, box-shadow .12s, background .12s;
+  }
+  .sp27-close svg { width:18px; height:18px; display:block; }
+  .sp27-close:hover { background:#fff; transform:translateY(-1px) rotate(6deg); box-shadow:0 5px 0 var(--sp-edge); }
+  .sp27-close:active { transform:translateY(3px); box-shadow:0 1px 0 var(--sp-edge); }
+
+  .sp27-copy { position:relative; display:grid; gap:13px; justify-items:start; min-width:0; }
+  .sp27-stickers { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
+  .sp27-sticker {
+    display:inline-flex; align-items:center; gap:7px; padding:4px 13px; border:2.5px solid var(--sp-cream); border-radius:999px;
+    color:var(--sp-cream); font-family:var(--sp-display); font-size:12.5px; font-weight:600; letter-spacing:.1em; line-height:1.5;
+    text-transform:uppercase; white-space:nowrap;
+  }
+  .sp27-sticker i { width:9px; height:9px; border-radius:50%; background:var(--sp-sun); border:2px solid var(--sp-cream); }
+  .sp27-sticker.group { border-color:var(--sp-sun); background:var(--sp-sun); color:var(--sp-ink); box-shadow:0 3px 0 var(--sp-sun-deep); rotate:-2deg; }
+  .sp27-title { margin:2px 0 0; color:var(--sp-cream); font-family:var(--sp-display); font-size:clamp(46px,6vw,60px); font-weight:700; line-height:.97; letter-spacing:-.01em; }
+  .sp27-title > span { display:block; width:fit-content; }
+  .sp27-title .mark { background:linear-gradient(transparent 72%, var(--sp-blue) 72%, var(--sp-blue) 90%, transparent 90%); }
+  .sp27-title .year { color:var(--sp-sun); }
+  .sp27-tagline { width:fit-content; margin:0; padding:2px 12px 3px; border-radius:6px; background:var(--sp-sun); color:var(--sp-ink); font-family:var(--sp-display); font-size:19px; font-weight:600; font-style:italic; line-height:1.35; rotate:-1.5deg; }
+  .sp27-desc { max-width:390px; margin:0; color:#d6def1; font-size:14.5px; line-height:1.65; }
+  .sp27-desc b { color:var(--sp-cream); font-weight:600; }
+
+  .sp27-seats { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+  .sp27-dots { display:flex; gap:5px; }
+  .sp27-dots i { width:15px; height:15px; border:2px solid var(--sp-edge); border-radius:6px 6px 3px 3px; background:var(--sp-sun); }
+  .sp27-dots i.taken { background:#55628f; }
+  .sp27-seats-text { color:var(--sp-cream); font-family:var(--sp-display); font-size:15.5px; font-weight:600; line-height:1.3; }
+  .sp27-seats-text b { color:var(--sp-sun); font-size:18px; font-weight:700; }
+
+  .sp27-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin-top:5px; }
+  .sp27-cta {
+    min-height:58px; display:inline-flex; align-items:center; justify-content:center; gap:9px; padding:11px 28px;
+    border:3px solid var(--sp-edge); border-radius:18px; background:var(--sp-sun); color:var(--sp-ink);
+    box-shadow:0 6px 0 var(--sp-sun-deep); font-family:var(--sp-display); font-size:20px; font-weight:600; line-height:1.2;
+    text-decoration:none; white-space:nowrap; transition:transform .12s, box-shadow .12s, background .12s;
+  }
+  .sp27-cta .arrow { display:inline-block; transition:transform .16s; }
+  .sp27-cta:hover { background:#ffd266; transform:translateY(-1px); box-shadow:0 7px 0 var(--sp-sun-deep); }
+  .sp27-cta:hover .arrow { transform:translateX(4px); }
+  .sp27-cta:active { transform:translateY(5px); box-shadow:0 1px 0 var(--sp-sun-deep); }
+  .sp27-later { padding:8px 4px; border:0; background:none; color:#cfd8ee; font-family:inherit; font-size:14px; font-weight:500; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .sp27-later:hover { color:var(--sp-cream); }
+  .sp27-close:focus-visible, .sp27-cta:focus-visible, .sp27-later:focus-visible { outline:3px solid var(--sp-sun); outline-offset:3px; }
+
+  .sp27-stage { position:relative; width:min(310px,100%); aspect-ratio:1 / 1.04; margin:0 auto; }
+  .sp27-disc { position:absolute; left:10%; right:6%; top:16%; aspect-ratio:1; border:3px solid var(--sp-cream); border-radius:50%; background:repeating-conic-gradient(#e4eefb 0 15deg, #d2e3f8 15deg 30deg); animation:sp27-spin 60s linear infinite; }
+  .sp27-peng-wrap { position:absolute; left:16%; top:15%; width:64%; }
+  .sp27-peng { display:block; width:100%; height:auto; filter:drop-shadow(0 6px 0 rgba(13,21,50,.25)); transform-origin:50% 100%; animation:sp27-bob 3.4s ease-in-out infinite; }
+  .sp27-bubble { position:absolute; left:0; top:0; z-index:2; margin:0; padding:7px 15px 8px; border:3px solid var(--sp-edge); border-radius:17px; background:#fff; color:var(--sp-ink); box-shadow:4px 5px 0 var(--sp-sun); font-family:var(--sp-display); font-size:18px; font-weight:600; line-height:1.2; white-space:nowrap; rotate:-4deg; }
+  .sp27-bubble::after { content:""; position:absolute; left:62%; top:100%; width:15px; height:15px; border-right:3px solid var(--sp-edge); border-bottom:3px solid var(--sp-edge); background:#fff; transform:translateY(-9px) rotate(45deg); }
+  .sp27-mic { position:absolute; right:0; bottom:0; z-index:3; width:31%; }
+  .sp27-mic svg { display:block; width:100%; height:auto; overflow:visible; filter:drop-shadow(2px 0 0 var(--sp-cream)) drop-shadow(-2px 0 0 var(--sp-cream)) drop-shadow(0 2px 0 var(--sp-cream)) drop-shadow(0 -2px 0 var(--sp-cream)); }
+  .sp27-mic .wave { animation:sp27-wave 1.8s ease-out infinite; }
+  .sp27-mic .wave.w2 { animation-delay:.25s; }
+  .sp27-spark { position:absolute; color:var(--sp-sun); font-size:26px; line-height:1; animation:sp27-twinkle 2.6s ease-in-out infinite; }
+  .sp27-spark.s1 { right:5%; top:5%; }
+  .sp27-spark.s2 { left:0; top:54%; color:var(--sp-blue-soft); font-size:20px; animation-delay:.9s; }
+
+  /* Buku pop-up: kartunya membuka dari bawah, lalu isinya berdiri satu per satu */
+  .sp27-pop.show .sp27-el { transform-origin:50% 100%; animation:sp27-stand .52s var(--sp-spring) backwards; animation-delay:calc(var(--i,0) * 65ms + 250ms); }
+  .sp27-pop.show .sp27-peng-wrap { animation:sp27-rise .62s var(--sp-spring) .34s backwards; }
+  .sp27-pop.show .sp27-bubble { animation:sp27-stamp .42s var(--sp-spring) .82s backwards; }
+  .sp27-pop.show .sp27-mic { transform-origin:50% 100%; animation:sp27-stand .52s var(--sp-spring) .56s backwards; }
+  .sp27-pop.closing .sp27-backdrop { opacity:0; }
+  .sp27-pop.closing .sp27-card { animation:sp27-close .22s ease-in forwards; }
+  @keyframes sp27-open { 0% { opacity:0; transform:perspective(1100px) rotateX(-82deg) translateY(18px); } 55% { opacity:1; transform:perspective(1100px) rotateX(9deg); } 78% { transform:perspective(1100px) rotateX(-3deg); } 100% { opacity:1; transform:perspective(1100px) rotateX(0); } }
+  @keyframes sp27-close { 0% { opacity:1; transform:perspective(1100px) rotateX(0); } 100% { opacity:0; transform:perspective(1100px) rotateX(-58deg) translateY(16px); } }
+  @keyframes sp27-stand { 0% { opacity:0; transform:perspective(900px) rotateX(-84deg) translateY(10px); } 55% { opacity:1; transform:perspective(900px) rotateX(11deg); } 78% { transform:perspective(900px) rotateX(-4deg); } 100% { opacity:1; transform:perspective(900px) rotateX(0); } }
+  @keyframes sp27-rise { 0% { opacity:0; transform:translateY(46px) rotate(-3deg) scale(.94); } 60% { opacity:1; transform:translateY(-7px) rotate(.8deg); } 100% { opacity:1; transform:none; } }
+  @keyframes sp27-stamp { 0% { opacity:0; transform:scale(.2) rotate(-18deg); } 70% { opacity:1; transform:scale(1.14) rotate(4deg); } 100% { opacity:1; transform:none; } }
+  @keyframes sp27-bob { 50% { transform:translateY(-6px) rotate(1.5deg); } }
+  @keyframes sp27-spin { to { transform:rotate(360deg); } }
+  @keyframes sp27-wave { 0%, 60%, 100% { opacity:.3; } 25% { opacity:1; } }
+  @keyframes sp27-twinkle { 50% { transform:scale(.7) rotate(18deg); opacity:.55; } }
+
+  @media (max-width:700px) {
+    .sp27-pop { padding:30px 16px 26px; }
+    .sp27-card { width:min(400px,100%); grid-template-columns:minmax(0,1fr); gap:4px; padding:30px 20px 22px; border-radius:26px; }
+    .sp27-tab { left:20px; font-size:13px; }
+    .sp27-close { right:-10px; }
+    .sp27-stage { order:-1; width:min(168px,52%); }
+    .sp27-bubble { left:-22%; font-size:15px; padding:5px 12px 6px; border-radius:14px; }
+    .sp27-spark.s1 { right:-12%; }
+    .sp27-copy { justify-items:center; gap:10px; text-align:center; }
+    .sp27-stickers { justify-content:center; }
+    .sp27-sticker { font-size:11.5px; padding:3px 11px; }
+    .sp27-title { margin-top:0; font-size:clamp(30px,10vw,42px); line-height:1.02; }
+    .sp27-title > span { display:inline; }
+    .sp27-title > span:last-child { display:block; width:auto; }
+    .sp27-tagline { font-size:17px; }
+    .sp27-desc { font-size:13.5px; line-height:1.6; }
+    .sp27-seats { justify-content:center; gap:6px 10px; }
+    .sp27-dots i { width:13px; height:13px; }
+    .sp27-seats-text { font-size:14.5px; }
+    .sp27-seats-text b { font-size:16.5px; }
+    .sp27-actions { width:100%; flex-direction:column; align-items:stretch; gap:2px; margin-top:4px; }
+    .sp27-cta { width:100%; min-height:54px; font-size:19px; }
+    .sp27-later { align-self:center; }
+  }
+  @media (max-width:700px) and (min-height:780px) {
+    .sp27-stage { width:min(200px,60%); }
+    .sp27-bubble { left:-16%; font-size:16px; }
+  }
+  @media (max-width:700px) and (max-height:680px) {
+    .sp27-pop { padding:26px 16px 18px; }
+    .sp27-stage { width:min(140px,46%); }
+    .sp27-bubble { font-size:14px; }
+    .sp27-copy { gap:9px; }
+  }
+  @media (max-width:700px) and (max-height:600px) {
+    .sp27-pop { padding:24px 16px 14px; }
+    .sp27-card { padding:24px 20px 14px; }
+    .sp27-stage { width:min(120px,40%); }
+    .sp27-bubble { font-size:13px; }
+    .sp27-tagline { display:none; }
+    .sp27-copy { gap:8px; }
+    .sp27-desc { line-height:1.5; }
+    .sp27-cta { min-height:50px; }
+    .sp27-later { padding:6px 4px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .sp27-pop.show .sp27-card, .sp27-pop.show .sp27-el, .sp27-pop.show .sp27-peng-wrap, .sp27-pop.show .sp27-bubble, .sp27-pop.show .sp27-mic,
+    .sp27-pop.closing .sp27-card, .sp27-disc, .sp27-peng, .sp27-mic .wave, .sp27-spark { animation:none; }
+    .sp27-pop.closing .sp27-card { opacity:0; }
+    .sp27-cta, .sp27-cta .arrow, .sp27-close { transition:none; }
+  }
+  /* SP27-POPUP:END */
 </style>
 <script type="text/javascript" src="https://mayarembed.r2.mayar.id/mayar-new-min.js"></script>
 
@@ -5427,5 +5590,186 @@
     showGallerySlide(0);
   }
 </script>
+<!-- SP27-POPUP:START — pop-up promo Speaking Class 2027 (lihat skrip di bawahnya) -->
+<div class="sp27-pop" id="sp27Pop" aria-hidden="true">
+  <div class="sp27-backdrop" data-sp27-close="backdrop"></div>
+  <div class="sp27-card" id="sp27Card" role="dialog" aria-modal="true" aria-labelledby="sp27Title" aria-describedby="sp27Desc" tabindex="-1">
+    <span class="sp27-tab">Pendaftaran dibuka</span>
+    <button class="sp27-close" type="button" data-sp27-close="x" aria-label="Tutup pop-up">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+    </button>
+
+    <div class="sp27-copy">
+      <div class="sp27-stickers sp27-el" style="--i:0">
+        <span class="sp27-sticker group">Group 2</span>
+        <span class="sp27-sticker"><i></i>Beginner class</span>
+      </div>
+      <h2 class="sp27-title sp27-el" id="sp27Title" style="--i:1" lang="en"><span>Speak</span> <span class="mark">English</span> <span>in <span class="year">2027.</span></span></h2>
+      <p class="sp27-tagline sp27-el" style="--i:2" lang="en">For real this time.</p>
+      <p class="sp27-desc sp27-el" id="sp27Desc" style="--i:3">Kelas speaking kecil buat pemula. <b>8&nbsp;pertemuan</b> tiap Minggu, 15.00–16.30&nbsp;WIB, bareng <b>Miss&nbsp;Ila</b>.</p>
+      <div class="sp27-seats sp27-el" style="--i:4">
+        <span class="sp27-dots" id="sp27Dots" aria-hidden="true"></span>
+        <span class="sp27-seats-text" id="sp27SeatsText">Cuma <b>10</b> kursi</span>
+      </div>
+      <div class="sp27-actions sp27-el" style="--i:5">
+        <a class="sp27-cta" id="sp27Cta" href="/speaking2027/">Amankan kursimu <span class="arrow" aria-hidden="true">→</span></a>
+        <button class="sp27-later" type="button" data-sp27-close="later">Nanti aja</button>
+      </div>
+    </div>
+
+    <div class="sp27-stage" aria-hidden="true">
+      <span class="sp27-disc"></span>
+      <span class="sp27-spark s1">✦</span>
+      <span class="sp27-spark s2">✦</span>
+      <p class="sp27-bubble" lang="en">Hello, 2027!</p>
+      <div class="sp27-peng-wrap"><img class="sp27-peng" id="sp27Peng" data-src="/assets/optimized/piala-520.webp" alt="" width="520" height="650" decoding="async"></div>
+      <div class="sp27-mic">
+        <svg viewBox="0 0 120 214" fill="none" stroke="#1c2850" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <path class="wave" d="M14 30a34 34 0 0 0 0 40" stroke="#9cc0ee"/>
+          <path class="wave w2" d="M106 30a34 34 0 0 1 0 40" stroke="#9cc0ee"/>
+          <rect x="38" y="8" width="44" height="84" rx="22" fill="#ffc94a"/>
+          <path d="M40 34h40M40 50h40M40 66h40" stroke-width="4"/>
+          <path d="M24 66v8a36 36 0 0 0 72 0v-8"/>
+          <path d="M60 110v54"/>
+          <rect x="26" y="164" width="68" height="18" rx="9" fill="#1c2850"/>
+          <path d="M40 184l-6 22h16l4-22M80 184l6 22H70l-4-22" fill="#eaa91f" stroke-width="4"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+/* Pop-up Speaking Class 2027.
+   - Muncul sekali per kunjungan (sessionStorage), sekitar 1 detik setelah halaman depan dibuka.
+   - Sisa kursi diambil dari /api/speaking2027-seats (sumber yang sama dengan halaman /speaking2027/).
+     Kalau kursinya sudah habis, pop-up tidak muncul sama sekali.
+   - Setelah Februari 2027 (programnya selesai) pop-up berhenti muncul dengan sendirinya. */
+(function () {
+  var KEY = 'jc-sp27-popup-seen';
+  var LAST_DAY = Date.UTC(2027, 1, 28, 17, 0, 0); // 1 Maret 2027 pukul 00.00 WIB
+  var pop = document.getElementById('sp27Pop');
+  if (!pop || Date.now() >= LAST_DAY) return;
+  try { if (sessionStorage.getItem(KEY) === '1') return; } catch (e) {}
+
+  var card = document.getElementById('sp27Card');
+  var cta = document.getElementById('sp27Cta');
+  var peng = document.getElementById('sp27Peng');
+  var dots = document.getElementById('sp27Dots');
+  var seatsText = document.getElementById('sp27SeatsText');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var seats = null, lastFocus = null, prevOverflow = '', isOpen = false, closing = false;
+
+  function track(name, params) { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); }
+  function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+  function capped(promise, ms) { return Promise.race([promise.catch(function () {}), wait(ms)]); }
+
+  function getSeats() {
+    return fetch('/api/speaking2027-seats', { headers: { accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || d.ok !== true || !Number.isInteger(d.remaining) || !Number.isInteger(d.capacity) || d.capacity < 1) return;
+        seats = { capacity: d.capacity, remaining: Math.max(0, Math.min(d.capacity, d.remaining)) };
+      });
+  }
+  function loadFont() {
+    return new Promise(function (resolve) {
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap';
+      link.onload = function () {
+        if (!document.fonts || !document.fonts.load) return resolve();
+        Promise.all([document.fonts.load('700 48px Fredoka'), document.fonts.load('600 18px Fredoka')]).then(resolve, resolve);
+      };
+      link.onerror = resolve;
+      document.head.appendChild(link);
+    });
+  }
+  function loadImage() {
+    peng.src = peng.getAttribute('data-src');
+    return peng.decode ? peng.decode() : new Promise(function (resolve) { peng.onload = peng.onerror = resolve; });
+  }
+  function renderSeats() {
+    var total = seats ? seats.capacity : 10;
+    var left = seats ? seats.remaining : total;
+    if (total === 10) {
+      var html = '';
+      for (var i = 0; i < total; i++) html += '<i' + (i < total - left ? ' class="taken"' : '') + '></i>';
+      dots.innerHTML = html;
+    } else {
+      dots.hidden = true;
+    }
+    if (seats) seatsText.innerHTML = (left <= 3 ? 'Tinggal ' : 'Sisa ') + '<b>' + left + '</b> dari ' + total + ' kursi';
+  }
+  function busy() {
+    return !!document.querySelector('.program-modal.open, .payment-modal.open, .image-preview-modal.open, #mobileMenu.open');
+  }
+
+  function open() {
+    if (isOpen || busy()) return;
+    isOpen = true;
+    try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+    renderSeats();
+    lastFocus = document.activeElement;
+    prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    pop.classList.add('open');
+    pop.setAttribute('aria-hidden', 'false');
+    void pop.offsetWidth;
+    pop.classList.add('show');
+    try { card.focus({ preventScroll: true }); } catch (e) { card.focus(); }
+    track('speaking2027_popup_view', { seats_left: seats ? seats.remaining : 'unknown' });
+  }
+  function close(how) {
+    if (!isOpen || closing) return;
+    closing = true;
+    pop.classList.add('closing');
+    track('speaking2027_popup_close', { how: how });
+    setTimeout(function () {
+      pop.classList.remove('open', 'show', 'closing');
+      pop.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = prevOverflow;
+      isOpen = false; closing = false;
+      if (lastFocus && lastFocus !== document.body && typeof lastFocus.focus === 'function') {
+        try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+      }
+    }, reduce ? 0 : 230);
+  }
+
+  pop.addEventListener('click', function (event) {
+    var closer = event.target.closest ? event.target.closest('[data-sp27-close]') : null;
+    if (closer) return close(closer.getAttribute('data-sp27-close'));
+    if (event.target === pop) close('backdrop');
+  });
+  cta.addEventListener('click', function () {
+    track('speaking2027_popup_click', { seats_left: seats ? seats.remaining : 'unknown' });
+  });
+  document.addEventListener('keydown', function (event) {
+    if (!isOpen) return;
+    if (event.key === 'Escape') { event.preventDefault(); return close('esc'); }
+    if (event.key !== 'Tab') return;
+    var items = card.querySelectorAll('button, a[href]');
+    var first = items[0], last = items[items.length - 1];
+    var active = document.activeElement;
+    if (event.shiftKey && (active === first || active === card)) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && active === last) { event.preventDefault(); first.focus(); }
+  });
+
+  function showWhenVisible() {
+    if (!document.hidden) return open();
+    document.addEventListener('visibilitychange', function onShow() {
+      if (document.hidden) return;
+      document.removeEventListener('visibilitychange', onShow);
+      setTimeout(open, 400);
+    });
+  }
+  // Cek kursi dulu; font dan gambar baru diunduh kalau pop-up memang akan tampil.
+  var ready = capped(getSeats(), 2500).then(function () {
+    if (seats && seats.remaining === 0) return false; // kursi habis: tidak ada yang perlu dipromosikan
+    return Promise.all([capped(loadFont(), 1800), capped(loadImage(), 1800)]).then(function () { return true; });
+  });
+  Promise.all([ready, wait(1100)]).then(function (result) { if (result[0]) showWhenVisible(); });
+})();
+</script>
+<!-- SP27-POPUP:END -->
 </body>
 </html>
