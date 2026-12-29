@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wrapped | Jeya's Club</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/assets/favicon/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+<link rel="manifest" href="/assets/favicon/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  :root { --blue:#1A6FE8; --blue-dark:#1558c0; --blue-light:#E8F1FD; --yellow:#FFE27A; --yellow-soft:#FFF8DA; --ink:#111322; --text:#1a1a2e; --muted:#64748b; --white:#fff; --bg:#f5f9ff; --border:#111322; --green:#16a46c; --red:#dc2626; --shadow:#0c1b36; }
+  body { min-height:100vh; font-family:'Poppins', Arial, sans-serif; color:var(--text); background:linear-gradient(135deg, rgba(26,111,232,.08) 0 14px, transparent 14px 120px), linear-gradient(45deg, transparent 0 88px, rgba(255,226,122,.34) 88px 94px, transparent 94px 180px), var(--bg); }
+  button, input { font:inherit; }
+  .hidden { display:none !important; }
+  .topbar { position:sticky; top:0; z-index:10; min-height:72px; padding:0 24px; display:flex; align-items:center; justify-content:space-between; gap:18px; background:rgba(255,255,255,.96); border-bottom:3px solid var(--ink); backdrop-filter:blur(10px); }
+  .brand { display:inline-flex; align-items:center; gap:12px; color:var(--text); text-decoration:none; font-weight:900; }
+  .brand img { width:89px; height:38px; object-fit:contain; }
+  .topbar-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; justify-content:flex-end; }
+  .admin-nav { display:flex; align-items:center; gap:4px; padding:5px; border:2.5px solid var(--ink); border-radius:16px; background:#fff; box-shadow:4px 5px 0 var(--shadow); }
+  .nav-link { min-height:36px; border-radius:10px; padding:8px 12px; display:inline-flex; align-items:center; justify-content:center; color:var(--muted); font-size:13px; font-weight:900; text-decoration:none; white-space:nowrap; }
+  .nav-link:hover, .nav-link.active { background:var(--blue-light); color:var(--blue-dark); }
+  .btn { min-height:42px; border-radius:12px; padding:10px 15px; display:inline-flex; align-items:center; justify-content:center; gap:8px; border:2.5px solid var(--ink); background:var(--white); color:var(--text); box-shadow:3px 4px 0 var(--shadow); font-size:13px; font-weight:900; text-decoration:none; cursor:pointer; transition:transform .16s ease, box-shadow .16s ease, background .16s ease; }
+  .btn:hover { transform:translateY(-1px); box-shadow:4px 5px 0 var(--shadow); }
+  .btn:disabled { opacity:.55; cursor:wait; transform:none; }
+  .btn.primary { background:var(--blue); color:var(--white); box-shadow:4px 5px 0 var(--shadow); }
+  .btn.danger { color:var(--red); background:#fff1f2; }
+  .btn.small { min-height:36px; padding:7px 12px; font-size:12px; border-radius:10px; }
+  .shell { width:min(1180px, calc(100% - 32px)); margin:0 auto; padding:32px 0 56px; }
+  .login-screen { min-height:calc(100vh - 64px); display:grid; place-items:center; padding:32px 16px; }
+  .login-card, .panel { background:var(--white); border:3px solid var(--ink); border-radius:18px; box-shadow:8px 9px 0 var(--shadow); }
+  .login-card { width:min(430px, 100%); padding:28px; display:grid; gap:18px; }
+  .eyebrow { width:max-content; max-width:100%; color:var(--ink); background:var(--yellow); border:2.5px solid var(--ink); border-radius:999px; padding:6px 12px; font-size:12px; font-weight:900; letter-spacing:.4px; text-transform:uppercase; box-shadow:3px 4px 0 var(--shadow); }
+  .eyebrow + h1, .eyebrow + h2 { margin-top:12px; }
+  h1 { font-size:clamp(32px, 5vw, 48px); line-height:1.04; font-weight:900; }
+  h2 { font-size:22px; line-height:1.18; font-weight:900; }
+  .muted { color:var(--muted); font-size:14px; line-height:1.7; }
+  .form { display:grid; gap:14px; }
+  label { display:grid; gap:8px; color:var(--text); font-size:13px; font-weight:800; }
+  input[type="email"], input[type="password"], input[type="number"] { display:block; width:100%; min-width:0; min-height:48px; border:2.5px solid var(--ink); border-radius:12px; background:var(--white); color:var(--text); padding:11px 13px; outline:none; box-shadow:2px 3px 0 rgba(12,27,54,.95); font-weight:800; }
+  input:focus { border-color:var(--blue); box-shadow:0 0 0 4px rgba(26,111,232,.18), 2px 3px 0 rgba(12,27,54,.95); }
+  .status { min-height:22px; color:var(--muted); font-size:13px; line-height:1.55; }
+  .status.bad { color:var(--red); }
+  .dashboard { display:none; }
+  .dashboard.open { display:block; }
+
+  .hero-row { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:18px 24px; margin-bottom:26px; }
+  .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; }
+  .seg { display:inline-flex; padding:4px; gap:4px; border:2.5px solid var(--ink); border-radius:14px; background:#fff; box-shadow:3px 4px 0 var(--shadow); }
+  .seg button { min-height:34px; padding:6px 12px; border:0; border-radius:9px; background:none; color:var(--muted); font-size:12.5px; font-weight:900; cursor:pointer; white-space:nowrap; }
+  .seg button[aria-pressed="true"] { background:var(--blue); color:#fff; }
+  .slides { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:26px 22px; }
+  .slide-card { display:grid; gap:10px; align-content:start; }
+  .slide-card canvas { display:block; width:100%; height:auto; border:3px solid var(--ink); border-radius:16px; box-shadow:6px 7px 0 var(--shadow); background:#fff; }
+  .slide-card.off canvas { opacity:.35; }
+  .slide-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .slide-meta label { display:inline-flex; grid-template-columns:none; align-items:center; gap:7px; font-size:12.5px; font-weight:800; cursor:pointer; min-width:0; }
+  .slide-meta input { width:17px; height:17px; accent-color:var(--blue); flex:0 0 auto; }
+  .panel { margin-top:30px; overflow:hidden; }
+  .panel-head { padding:18px 22px; border-bottom:3px solid var(--ink); background:var(--yellow-soft); }
+  .panel-head p { margin-top:4px; }
+  .panel-body { padding:18px 22px 22px; }
+  .rate-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px 18px; }
+  .rate-row { display:grid; grid-template-columns:minmax(0, 1fr) 104px; align-items:center; gap:10px; }
+  .rate-row span { font-size:13px; font-weight:800; overflow-wrap:anywhere; }
+  .rate-row small { display:block; color:var(--muted); font-size:11.5px; font-weight:600; }
+  .rate-row input { min-height:40px; padding:7px 10px; text-align:right; }
+  .opts { display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:16px; }
+  .opts label { display:inline-flex; grid-template-columns:none; align-items:center; gap:8px; cursor:pointer; }
+  .opts input { width:18px; height:18px; accent-color:var(--blue); }
+  table.facts { width:100%; border-collapse:collapse; font-size:13.5px; }
+  table.facts th, table.facts td { padding:10px 8px; border-bottom:1.5px solid #e2e8f0; text-align:left; vertical-align:top; }
+  table.facts th { width:34%; font-weight:800; }
+  table.facts td.num { width:18%; font-weight:900; font-size:15px; white-space:nowrap; }
+  table.facts td.how { color:var(--muted); font-size:12.5px; line-height:1.55; }
+  select { font:inherit; min-height:40px; width:100%; min-width:0; border:2.5px solid var(--ink); border-radius:12px; background:#fff; color:var(--text); padding:7px 10px; font-weight:800; box-shadow:2px 3px 0 rgba(12,27,54,.95); }
+  .extra-summary { font-size:14px; font-weight:700; line-height:1.65; }
+  .extra-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; margin-top:14px; }
+  .extra-actions .status { min-height:0; }
+  .file-btn { position:relative; overflow:hidden; }
+  .file-btn input { position:absolute; inset:0; opacity:0; cursor:pointer; font-size:0; }
+  .sub-h { margin-top:22px; font-size:13.5px; font-weight:900; }
+  .sub-h + .muted { font-size:12.5px; margin-top:2px; }
+  .mini-wrap { overflow-x:auto; margin-top:10px; }
+  table.mini { width:100%; min-width:420px; border-collapse:collapse; font-size:13px; }
+  table.mini th, table.mini td { padding:8px; border-bottom:1.5px solid #e2e8f0; text-align:right; white-space:nowrap; }
+  table.mini th { font-weight:900; font-size:12px; color:var(--muted); }
+  table.mini th:first-child, table.mini td:first-child { text-align:left; font-weight:800; }
+  table.mini tr.both td { background:#fff7df; }
+  table.mini tfoot td { font-weight:900; border-bottom:0; }
+  @media (max-width:760px) {
+    body { overflow-x:hidden; }
+    .topbar { align-items:flex-start; flex-direction:column; padding:10px 12px; gap:12px; }
+    .topbar-actions { width:100%; display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:10px; }
+    .admin-nav { max-width:100%; min-width:0; overflow-x:auto; scrollbar-width:none; }
+    .admin-nav::-webkit-scrollbar { display:none; }
+    .shell { width:min(100% - 24px, 1180px); padding-top:24px; }
+    .slides { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px 14px; }
+    .panel-head, .panel-body { padding-left:16px; padding-right:16px; }
+    table.facts td.how { display:none; }
+    table.facts th { width:auto; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><img src="/assets/logo2.png" alt="Jeya's Club"></a>
+    <div class="topbar-actions">
+      <nav class="admin-nav" aria-label="Admin navigation">
+        <a class="nav-link" href="/admin/">Dashboard</a>
+        <a class="nav-link" href="/admin/overview/">Overview</a>
+        <a class="nav-link" href="/admin/finance/">Finance</a>
+        <a class="nav-link" href="/admin/finance-2/">Accounting</a>
+        <a class="nav-link" href="/admin/database/">Database</a>
+        <a class="nav-link" href="/input/">Input</a>
+        <a class="nav-link active" href="/admin/wrapped/">Wrapped</a>
+      </nav>
+      <button class="btn danger hidden" type="button" id="logoutButton">Logout</button>
+    </div>
+  </header>
+
+  <section class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div>
+        <p class="eyebrow">Admin Only</p>
+        <h1>Wrapped</h1>
+        <p class="muted">Login memakai akun admin Jeya's Club. Angka Wrapped dihitung dari data kelas yang sama dengan halaman Overview.</p>
+      </div>
+      <form class="form" id="loginForm">
+        <label>Email<input id="emailInput" type="email" autocomplete="email" required placeholder="jihamalia@gmail.com"></label>
+        <label>Password<input id="passwordInput" type="password" autocomplete="current-password" required minlength="6"></label>
+        <button class="btn primary" type="submit" id="loginButton">Login</button>
+        <p class="status" id="authMessage">Hanya jihamalia@gmail.com dan jeyasclub@gmail.com.</p>
+      </form>
+    </div>
+  </section>
+
+  <main class="shell dashboard" id="dashboard">
+    <div class="hero-row">
+      <div>
+        <p class="eyebrow">Company Wrapped</p>
+        <h1>Jeya's Club <span id="yearTitle">2026</span> Wrapped</h1>
+        <p class="muted" id="statusLabel">Memuat data kelas...</p>
+      </div>
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Ukuran gambar">
+          <button type="button" data-format="feed" aria-pressed="true">Feed 4:5</button>
+          <button type="button" data-format="story" aria-pressed="false">Story 9:16</button>
+        </div>
+        <button class="btn" type="button" id="refreshButton">Refresh</button>
+        <button class="btn primary" type="button" id="downloadAllButton">Download semua</button>
+      </div>
+    </div>
+
+    <section class="slides" id="slides" aria-label="Slide Wrapped"></section>
+
+    <section class="panel" id="settingsPanel">
+      <div class="panel-head"><h2>Atur hitungan</h2><p class="muted" id="rateNote">Total menit = sesi terealisasi × menit per sesi tiap program.</p></div>
+      <div class="panel-body">
+        <div class="rate-grid" id="rateGrid"></div>
+        <div class="opts">
+          <label><input type="checkbox" id="showTutorName" checked> Tampilkan nama tutor dengan sesi terbanyak</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="extraPanel">
+      <div class="panel-head"><h2>Data tambahan dari Excel</h2><p class="muted">Untuk bulan-bulan yang kelasnya belum tercatat di website. File dibaca di browser ini saja: tidak diunggah ke mana pun, dan database website tidak berubah.</p></div>
+      <div class="panel-body">
+        <p class="extra-summary" id="extraSummary">Belum ada file Excel yang dimuat.</p>
+        <div class="extra-actions">
+          <label class="btn primary file-btn"><span id="extraPickLabel">Pilih file Excel</span><input type="file" id="extraFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Pilih file Excel data kelas"></label>
+          <button class="btn danger hidden" type="button" id="extraClear">Hapus data Excel</button>
+          <p class="status" id="extraMessage" role="status"></p>
+        </div>
+        <div id="extraDetail"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Angka di balik Wrapped</h2><p class="muted" id="factsNote">Semua angka dihitung dari kelas dengan tanggal order di tahun ini, sama seperti filter di Overview.</p></div>
+      <div class="panel-body"><table class="facts"><tbody id="factsBody"></tbody></table></div>
+    </section>
+  </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const supabaseUrl = "https://ingeqwcpfuugcyafbecl.supabase.co";
+  const supabaseAnonKey = "sb_publishable_X2cELb4JGEOZ102xgjdHXw_UwNBG-wM";
+  const supabaseClient = window.supabase ? window.supabase.createClient(supabaseUrl, supabaseAnonKey) : null;
+  const adminEmails = new Set(["jihamalia@gmail.com", "jeyasclub@gmail.com"]);
+  let currentSession = null;
+
+  // Tahun bisa diganti lewat ?year=2025; bawaan 2026.
+  const YEAR = (() => { const y = Number(new URLSearchParams(location.search).get("year")); return Number.isInteger(y) && y >= 2020 && y <= 2100 ? y : 2026; })();
+  const DEFAULT_MINUTES = 60;
+  const SETTINGS_KEY = `jeyasclub_wrapped_${YEAR}`;
+  const MONTHS = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  const MONTH_INITIALS = ["J","F","M","A","M","J","J","A","S","O","N","D"];
+
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    loginScreen:$("loginScreen"), dashboard:$("dashboard"), loginForm:$("loginForm"), email:$("emailInput"), password:$("passwordInput"),
+    loginButton:$("loginButton"), authMessage:$("authMessage"), logout:$("logoutButton"), status:$("statusLabel"), yearTitle:$("yearTitle"),
+    slides:$("slides"), refresh:$("refreshButton"), downloadAll:$("downloadAllButton"), rateGrid:$("rateGrid"), rateNote:$("rateNote"),
+    showTutorName:$("showTutorName"), factsBody:$("factsBody"), factsNote:$("factsNote"),
+    extraSummary:$("extraSummary"), extraFile:$("extraFile"), extraPickLabel:$("extraPickLabel"), extraClear:$("extraClear"), extraMessage:$("extraMessage"), extraDetail:$("extraDetail")
+  };
+  els.yearTitle.textContent = YEAR;
+  document.title = `Wrapped ${YEAR} | Jeya's Club`;
+
+  const fmt = (value) => new Intl.NumberFormat("id-ID").format(Number(value || 0));
+  const fmt1 = (value) => new Intl.NumberFormat("id-ID", { maximumFractionDigits:1 }).format(Number(value || 0));
+  const escapeHTML = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" }[c]));
+  const normName = (value) => String(value || "").toLowerCase().replace(/\s+/g, " ").trim();
+  const cleanLabel = (value) => String(value || "").replace(/\s+/g, " ").trim();
+  // Kunci nama siswa: huruf kecil, tanpa keterangan dalam kurung seperti "(KIDS)", tanpa tanda baca.
+  const studentKey = (value) => String(value || "").toLowerCase().replace(/\([^)]*\)/g, " ").replace(/[^\p{L}\p{N}' ]+/gu, " ").replace(/\s+/g, " ").trim();
+  const titleCase = (value) => cleanLabel(value).toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+
+  function isAdmin(session = currentSession) {
+    const email = session && session.user && session.user.email ? session.user.email.toLowerCase() : "";
+    return adminEmails.has(email);
+  }
+  function setAuthMessage(message, type = "") { els.authMessage.className = `status ${type}`.trim(); els.authMessage.textContent = message; }
+  function showLogin(message = "Hanya jihamalia@gmail.com dan jeyasclub@gmail.com.") {
+    els.loginScreen.classList.remove("hidden"); els.dashboard.classList.remove("open"); els.logout.classList.add("hidden"); setAuthMessage(message);
+  }
+
+  // ===== Pengaturan (tersimpan di browser ini) =====
+  function loadSettings() {
+    try { const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); return { minutes: s.minutes || {}, showTutorName: s.showTutorName !== false, off: s.off || {}, format: s.format === "story" ? "story" : "feed", progress: s.progress || {}, programMap: s.programMap || {} }; }
+    catch { return { minutes:{}, showTutorName:true, off:{}, format:"feed", progress:{}, programMap:{} }; }
+  }
+  function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} }
+  let settings = loadSettings();
+  let raw = null;     // data mentah dari database
+  let stats = null;   // hasil hitung
+  let images = null;  // maskot
+
+  // ===== Ambil data =====
+  // PostgREST membatasi 1.000 baris per permintaan, jadi diambil per halaman sampai habis.
+  async function fetchAll(build) {
+    const size = 1000; const rows = [];
+    for (let from = 0; ; from += size) {
+      const { data, error } = await build().range(from, from + size - 1);
+      if (error) throw error;
+      rows.push(...(data || []));
+      if (!data || data.length < size) break;
+    }
+    return rows;
+  }
+  async function soft(promise) { try { const r = await promise; return r && r.error ? null : (r && "data" in r ? r.data : r); } catch { return null; } }
+
+  async function loadData() {
+    const start = `${YEAR}-01-01`, end = `${YEAR + 1}-01-01`;
+    const bookings = await fetchAll(() => supabaseClient.from("class_bookings").select("*").gte("order_date", start).lt("order_date", end).order("order_date", { ascending:true }).order("id", { ascending:true }));
+    const ids = bookings.map((row) => row.id);
+    const trackers = [];
+    for (let i = 0; i < ids.length; i += 150) {
+      const chunk = ids.slice(i, i + 150);
+      trackers.push(...await fetchAll(() => supabaseClient.from("class_tracker").select("*").in("booking_id", chunk).order("id", { ascending:true })));
+    }
+    const [zoom, memberCount, productSales] = await Promise.all([
+      soft(fetchAll(() => supabaseClient.from("class_zoom_bookings").select("booking_date,start_time,end_time").gte("booking_date", start).lt("booking_date", end).order("booking_date", { ascending:true }).order("id", { ascending:true }))),
+      soft(supabaseClient.rpc("get_jeyasclub_member_count")),
+      soft(supabaseClient.rpc("get_mayar_product_sale_counts", { p_start_date:start, p_end_date:end }))
+    ]);
+    return { bookings, trackers, zoom: zoom || [], memberCount: memberCount == null ? null : Number(memberCount), productSales: Array.isArray(productSales) ? productSales : null };
+  }
+
+  // ===== Hitung =====
+  const groupIdOf = (row) => row.booking_group_id || row.id;
+  function todayInput() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+  function timeToMinutes(value) { const m = /^(\d{1,2}):(\d{2})/.exec(String(value || "")); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
+  function median(values) { if (!values.length) return null; const s = [...values].sort((a, b) => a - b); const mid = Math.floor(s.length / 2); return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2; }
+
+  // Satu "kelas" = satu booking group, sama seperti buildClassStats di halaman Overview.
+  function buildClasses(bookings, trackers) {
+    const today = todayInput();
+    const trackerByBookingId = new Map(trackers.map((row) => [row.booking_id, row]));
+    const rowsByGroup = new Map();
+    bookings.forEach((row) => { const id = groupIdOf(row); if (!rowsByGroup.has(id)) rowsByGroup.set(id, []); rowsByGroup.get(id).push(row); });
+    return [...rowsByGroup.values()].map((rows) => {
+      rows.sort((a, b) => Number(a.booking_student_order || 0) - Number(b.booking_student_order || 0));
+      const booking = rows[0];
+      const tracker = rows.map((row) => trackerByBookingId.get(row.id)).find(Boolean) || {};
+      const total = Math.max(Number(tracker.meetings_total || 0), 0);
+      const realized = Math.min(Math.max(Number(tracker.meetings_realized || 0), 0), total);
+      const validUntil = String(booking.valid_until || "").slice(0, 10);
+      const finished = total > 0 && realized >= total;
+      const expired = !finished && Boolean(validUntil) && validUntil < today;
+      const students = Math.max(rows.length, Number(booking.student_count || 1), 1);
+      const certRows = rows.filter((row) => row.certificate_issued).length;
+      const testiRows = rows.filter((row) => row.testimonial_received).length;
+      return {
+        month: Number(String(booking.order_date || "").slice(5, 7)) || 0,
+        date: String(booking.order_date || "").slice(0, 10), source: "site",
+        program: cleanLabel(tracker.program_name || booking.program_name) || "-",
+        tutor: cleanLabel(tracker.tutor || booking.tutor) || "-",
+        names: rows.map((row) => studentKey(row.student_name)).filter(Boolean),
+        students, total, realized,
+        status: finished ? "finished" : expired ? "expired" : "active",
+        certificates: certRows || (tracker.certificate_issued ? students : 0),
+        testimonials: testiRows || (tracker.testimonial_received ? 1 : 0)
+      };
+    });
+  }
+
+  // ===== Data tambahan dari Excel =====
+  // Format yang dibaca: sheet bulanan dengan kolom Tutor, Jumlah Peserta, Tanggal order, Nama Peserta, Jumlah Pertemuan, Progres, Sertifikat, Testimoni.
+  const EXTRA_KEY = `jeyasclub_wrapped_extra_${YEAR}`;
+  const KINDS = [["basic", "Basic English Course", /basic/i], ["kids", "Private Kids Course", /kids|anak/i], ["speaking", "Private Speaking Practice", /speaking/i], ["writing", "Private Writing Practice", /writing/i]];
+  const PROGRESS = [["finished", "FINISHED", 100], ["almost", "ALMOST", 75], ["halfway", "HALFWAY", 50], ["ongoing", "ON GOING", 25]];
+  function loadExtra() { try { const e = JSON.parse(localStorage.getItem(EXTRA_KEY) || "null"); return e && Array.isArray(e.rows) ? e : null; } catch { return null; } }
+  function saveExtra() { try { if (extra) localStorage.setItem(EXTRA_KEY, JSON.stringify(extra)); else localStorage.removeItem(EXTRA_KEY); } catch {} }
+  let extra = loadExtra();
+  const progressPct = (key) => { const v = Number(settings.progress[key]); return Number.isFinite(v) && v >= 0 && v <= 100 ? v : PROGRESS.find((p) => p[0] === key)[2]; };
+
+  // Pembaca .xlsx kecil: buka zip-nya, lalu baca XML sheet. Tidak butuh library.
+  async function unzip(buffer) {
+    const view = new DataView(buffer), bytes = new Uint8Array(buffer), dec = new TextDecoder();
+    let eocd = -1; for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error("bukan file .xlsx");
+    const count = view.getUint16(eocd + 10, true); let off = view.getUint32(eocd + 16, true); const entries = new Map();
+    for (let i = 0; i < count && view.getUint32(off, true) === 0x02014b50; i++) {
+      const nameLen = view.getUint16(off + 28, true);
+      entries.set(dec.decode(bytes.subarray(off + 46, off + 46 + nameLen)), { method:view.getUint16(off + 10, true), size:view.getUint32(off + 20, true), local:view.getUint32(off + 42, true) });
+      off += 46 + nameLen + view.getUint16(off + 30, true) + view.getUint16(off + 32, true);
+    }
+    return async (name) => {
+      const e = entries.get(name); if (!e) return null;
+      const start = e.local + 30 + view.getUint16(e.local + 26, true) + view.getUint16(e.local + 28, true); const chunk = bytes.subarray(start, start + e.size);
+      if (e.method === 0) return dec.decode(chunk);
+      if (e.method !== 8 || typeof DecompressionStream === "undefined") throw new Error("browser ini belum bisa membuka file .xlsx");
+      return new Response(new Blob([chunk]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+    };
+  }
+  const xmlText = (v) => v.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (m, c) => String.fromCodePoint(+c)).replace(/&#x([0-9a-f]+);/gi, (m, c) => String.fromCodePoint(parseInt(c, 16))).replace(/&amp;/g, "&");
+  const serialToDate = (num) => new Date(Math.round((num - 25569) * 86400000)).toISOString().slice(0, 10);
+  async function readWorkbook(buffer) {
+    const file = await unzip(buffer);
+    const wb = await file("xl/workbook.xml"), rels = await file("xl/_rels/workbook.xml.rels"); if (!wb || !rels) throw new Error("bukan file .xlsx");
+    const target = {}; for (const m of rels.matchAll(/<Relationship\b[^>]*>/g)) { const id = /Id="([^"]+)"/.exec(m[0]), t = /Target="([^"]+)"/.exec(m[0]); if (id && t) target[id[1]] = t[1].replace(/^\/?xl\//, "").replace(/^\//, ""); }
+    const strings = []; const sst = await file("xl/sharedStrings.xml");
+    if (sst) for (const m of sst.matchAll(/<si>([\s\S]*?)<\/si>/g)) strings.push(xmlText([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((x) => x[1]).join("")));
+    const styles = (await file("xl/styles.xml")) || ""; const custom = {}; const dateStyle = [];
+    for (const m of styles.matchAll(/<numFmt\b[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g)) custom[m[1]] = xmlText(m[2]);
+    const xfs = /<cellXfs[^>]*>([\s\S]*?)<\/cellXfs>/.exec(styles);
+    if (xfs) for (const m of xfs[1].matchAll(/<xf\b[^>]*>/g)) { const id = +((/numFmtId="(\d+)"/.exec(m[0]) || [])[1] || 0); const code = (custom[id] || "").replace(/\[[^\]]*\]|"[^"]*"/g, ""); dateStyle.push((id >= 14 && id <= 22) || (id >= 45 && id <= 47) || /[dmy]/i.test(code)); }
+    const sheets = [];
+    for (const m of wb.matchAll(/<sheet\b[^>]*>/g)) {
+      const name = xmlText((/name="([^"]*)"/.exec(m[0]) || [])[1] || ""), rid = (/r:id="([^"]+)"/.exec(m[0]) || [])[1]; const xml = target[rid] ? await file("xl/" + target[rid]) : null; if (!xml) continue;
+      const rows = [];
+      for (const r of xml.matchAll(/<row\b([^>]*)>([\s\S]*?)<\/row>/g)) {
+        const rowNo = +((/\br="(\d+)"/.exec(r[1]) || [])[1] || rows.length + 1); const row = [];
+        for (const c of r[2].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+          const ref = /\br="([A-Z]+)\d+"/.exec(c[1]); if (!ref) continue; let col = 0; for (const ch of ref[1]) col = col * 26 + ch.charCodeAt(0) - 64;
+          const t = (/\bt="([^"]+)"/.exec(c[1]) || [])[1], style = +((/\bs="(\d+)"/.exec(c[1]) || [])[1] || 0), inner = c[2] || "", v = (/<v>([\s\S]*?)<\/v>/.exec(inner) || [])[1];
+          let value = "";
+          if (t === "s") value = strings[+v] || ""; else if (t === "inlineStr") value = xmlText([...inner.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((x) => x[1]).join(""));
+          else if (t === "str" || t === "e") value = xmlText(v || ""); else if (t === "b") value = v === "1";
+          else if (v !== undefined && v !== "") { const num = +v; value = dateStyle[style] && num > 20000 && num < 80000 ? serialToDate(num) : num; }
+          row[col - 1] = value;
+        }
+        rows[rowNo - 1] = row;
+      }
+      sheets.push({ name, rows });
+    }
+    return sheets;
+  }
+  function cellDate(value) {
+    if (typeof value === "number") return value > 20000 && value < 80000 ? serialToDate(value) : "";
+    const text = String(value || "").trim(); let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(text); if (m) return m[0];
+    m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(text); return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : "";
+  }
+  const firstNumber = (value) => { const m = /\d+/.exec(String(value == null ? "" : value)); return m ? Number(m[0]) : 0; };
+  // Tiap baris bernomor = satu kelas; baris di bawahnya yang hanya berisi nama = peserta lain di kelas yang sama.
+  function extractClasses(sheets) {
+    const out = [];
+    sheets.forEach((sheet) => {
+      const headAt = sheet.rows.findIndex((row) => row && row.some((cell) => /^nama peserta$/i.test(String(cell || "").trim()))); if (headAt < 0) return;
+      const head = Array.from(sheet.rows[headAt], (cell) => String(cell || "").trim().toLowerCase()); const col = (re) => head.findIndex((h) => re.test(h));
+      const ix = { tutor:col(/^tutor/), count:col(/jumlah peserta/), date:col(/tanggal order/), name:col(/nama peserta/), meet:col(/jumlah pertemuan/), progress:col(/^progres/), cert:col(/sertifikat/), testi:col(/testimoni/), note:col(/catatan/) };
+      if (ix.date < 0 || ix.meet < 0) return;
+      const title = sheet.rows.slice(0, headAt).flat().filter((cell) => typeof cell === "string").join(" ") + " " + sheet.name;
+      const baseKind = /speaking|privspeak/i.test(title) ? "speaking" : "basic"; let current = null;
+      for (let i = headAt + 1; i < sheet.rows.length; i++) {
+        const row = sheet.rows[i]; if (!row) continue; const name = cleanLabel(row[ix.name]); if (!name) continue;
+        const date = cellDate(row[ix.date]);
+        if (date || cleanLabel(row[ix.tutor])) {
+          const note = ix.note >= 0 ? String(row[ix.note] || "") : ""; const text = String(row[ix.progress] || "").toUpperCase().replace(/\s+/g, " ").trim();
+          current = { sheet:sheet.name, kind:/\(\s*kids?\s*\)/i.test(name) ? "kids" : baseKind === "speaking" && /writing/i.test(note) ? "writing" : baseKind, date, tutor:cleanLabel(row[ix.tutor]), names:[name], count:firstNumber(row[ix.count]), total:firstNumber(row[ix.meet]),
+            progress:(PROGRESS.find((p) => p[1] === text) || PROGRESS[3])[0], cert:row[ix.cert] === true ? 1 : 0, testi:row[ix.testi] === true ? 1 : 0 };
+          out.push(current);
+        } else if (current) { current.names.push(name); if (row[ix.cert] === true) current.cert += 1; if (row[ix.testi] === true) current.testi += 1; }
+      }
+    });
+    return out;
+  }
+  const sameStudent = (a, b) => a === b || (Math.min(a.length, b.length) >= 10 && (a.startsWith(b) || b.startsWith(a)));
+  const dayGap = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 86400000;
+  // Nama program untuk kelas dari Excel: pilihan admin, kalau tidak ada pakai program website yang namanya cocok, kalau tidak ada pakai nama dari Excel.
+  function programChoices(siteClasses) {
+    const counts = new Map(); siteClasses.forEach((c) => { if (c.program !== "-") counts.set(c.program, (counts.get(c.program) || 0) + 1); });
+    const names = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a) || a.localeCompare(b)); const chosen = {};
+    KINDS.forEach(([kind, label, hint]) => {
+      const saved = settings.programMap[kind];
+      if (saved === label || (saved && names.includes(saved))) { chosen[kind] = saved; return; }
+      const hits = names.filter((name) => hint.test(name)); const priv = hits.filter((name) => /priv/i.test(name));
+      chosen[kind] = (kind === "speaking" && priv[0]) || hits[0] || label;
+    });
+    return { names, chosen };
+  }
+  // Kelas di Excel yang siswanya sama dan tanggal order-nya berdekatan dengan kelas di website dianggap sudah ada, jadi dilewati.
+  function mergeExtra(siteClasses) {
+    const months = Array.from({ length:12 }, () => ({ site:0, added:0, skipped:0 }));
+    siteClasses.forEach((c) => { if (c.month >= 1 && c.month <= 12) months[c.month - 1].site += 1; });
+    const choices = programChoices(siteClasses);
+    const info = { file:extra ? extra.file : "", found:0, added:0, skipped:0, estimated:0, months, choices, kinds:{}, progress:{} };
+    if (!extra) return { classes:siteClasses, info:null, choices };
+    // Pasangan yang paling mirip dicocokkan lebih dulu (tanggal sama, jumlah pertemuan sama, program sejenis), satu kelas website untuk satu kelas Excel.
+    const classes = [...siteClasses]; const pairs = [];
+    extra.rows.forEach((row, r) => {
+      const keys = row.names.map(studentKey).filter(Boolean); const hint = KINDS.find((k) => k[0] === row.kind)[2];
+      siteClasses.forEach((c, i) => {
+        if (!c.date) return; const gap = dayGap(c.date, row.date); if (!(gap <= 3)) return;
+        if (!keys.some((a) => c.names.some((b) => sameStudent(a, b)))) return;
+        pairs.push({ r, i, score:(gap === 0 ? 4 : 0) + (c.total === row.total ? 2 : 0) + (hint.test(c.program) ? 1 : 0) });
+      });
+    });
+    const usedSite = new Set(), matched = new Set();
+    pairs.sort((a, b) => b.score - a.score || a.r - b.r).forEach((p) => { if (usedSite.has(p.i) || matched.has(p.r)) return; usedSite.add(p.i); matched.add(p.r); });
+    extra.rows.forEach((row, r) => {
+      const month = Number(row.date.slice(5, 7)); if (!(month >= 1 && month <= 12)) return;
+      info.found += 1; const keys = row.names.map(studentKey).filter(Boolean);
+      if (matched.has(r)) { info.skipped += 1; months[month - 1].skipped += 1; return; }
+      const students = Math.max(keys.length, row.count || 0, 1); const realized = Math.min(row.total, Math.round(row.total * progressPct(row.progress) / 100));
+      info.added += 1; months[month - 1].added += 1; info.kinds[row.kind] = (info.kinds[row.kind] || 0) + 1; info.progress[row.progress] = (info.progress[row.progress] || 0) + 1;
+      if (row.progress !== "finished") info.estimated += 1;
+      classes.push({ month, date:row.date, source:"excel", program:choices.chosen[row.kind], tutor:titleCase(row.tutor) || "-", names:keys, students, total:row.total, realized,
+        status:row.progress === "finished" && row.total > 0 ? "finished" : "active", certificates:Math.min(row.cert, students), testimonials:Math.min(row.testi, students) });
+    });
+    return { classes, info, choices };
+  }
+  // Nama yang sama tapi ditulis beda (huruf besar, sapaan, atau terpotong) disatukan supaya tidak terhitung dua kali.
+  function unifyNames(classes) {
+    const merges = [];
+    const tutorKey = (name) => name.toLowerCase().replace(/^(miss|mister|mr|mrs|ms|kak|coach)\.?\s+/, "").replace(/[^\p{L}\p{N} ]+/gu, " ").replace(/\s+/g, " ").trim();
+    const groups = new Map();
+    classes.forEach((c) => { if (c.tutor === "-") return; const key = tutorKey(c.tutor) || c.tutor; const g = groups.get(key) || { display:c.tutor, site:false }; if (c.source === "site" && !g.site) { g.display = c.tutor; g.site = true; } groups.set(key, g); });
+    const aliasOf = (keys, min) => { const alias = new Map(); keys.forEach((key) => { if (key.length < min) return; const longer = keys.filter((other) => other !== key && other.startsWith(key)); if (longer.length === 1) alias.set(key, longer[0]); }); return (key) => { let k = key; for (let i = 0; i < 5 && alias.has(k); i++) k = alias.get(k); return k; }; };
+    const tutorAlias = aliasOf([...groups.keys()], 4);
+    groups.forEach((g, key) => { const to = tutorAlias(key); if (to !== key) merges.push(`${g.display} = ${groups.get(to).display}`); });
+    const studentAlias = aliasOf([...new Set(classes.flatMap((c) => c.names))], 10);
+    classes.forEach((c) => {
+      if (c.tutor !== "-") c.tutor = groups.get(tutorAlias(tutorKey(c.tutor) || c.tutor)).display;
+      c.names = c.names.map(studentAlias);
+    });
+    return merges;
+  }
+
+  function computeStats(data) {
+    const merged = mergeExtra(buildClasses(data.bookings, data.trackers));
+    const classes = merged.classes; const tutorMerges = unifyNames(classes);
+    const zoomDurations = data.zoom.map((row) => { const a = timeToMinutes(row.start_time), b = timeToMinutes(row.end_time); return a != null && b != null && b > a ? b - a : null; }).filter((v) => v != null);
+    const zoomMedian = zoomDurations.length >= 10 ? Math.round(median(zoomDurations) / 5) * 5 : null;
+    const defaultMinutes = zoomMedian || DEFAULT_MINUTES;
+    const minutesFor = (program) => { const v = Number(settings.minutes[program]); return Number.isFinite(v) && v > 0 ? v : defaultMinutes; };
+
+    const s = { year:YEAR, classes:classes.length, booked:0, realized:0, minutes:0, seats:0, finished:0, finishedStudents:0, certificates:0, testimonials:0, defaultMinutes, zoomMedian, zoomSessions:zoomDurations.length, zoomMinutes:zoomDurations.reduce((a, b) => a + b, 0) };
+    const programs = new Map(), tutors = new Map(), nameGroups = new Map();
+    const months = Array.from({ length:12 }, () => ({ classes:0, students:0 }));
+    let unnamed = 0;
+    classes.forEach((c) => {
+      s.booked += c.total; s.realized += c.realized; s.seats += c.students; s.minutes += c.realized * minutesFor(c.program);
+      if (c.status === "finished") { s.finished += 1; s.finishedStudents += c.students; }
+      s.certificates += c.certificates; s.testimonials += c.testimonials;
+      const p = programs.get(c.program) || { name:c.program, classes:0, students:0, realized:0 };
+      p.classes += 1; p.students += c.students; p.realized += c.realized; programs.set(c.program, p);
+      if (c.tutor !== "-") { const t = tutors.get(c.tutor) || { name:c.tutor, classes:0, realized:0, students:0 }; t.classes += 1; t.realized += c.realized; t.students += c.students; tutors.set(c.tutor, t); }
+      if (c.month >= 1 && c.month <= 12) { months[c.month - 1].classes += 1; months[c.month - 1].students += c.students; }
+      [...new Set(c.names)].forEach((name) => nameGroups.set(name, (nameGroups.get(name) || 0) + 1));
+      unnamed += Math.max(0, c.students - new Set(c.names).size);
+    });
+    s.students = nameGroups.size + unnamed;                                   // siswa unik (nama sama dihitung sekali)
+    s.returning = [...nameGroups.values()].filter((count) => count >= 2).length; // ambil 2 kelas atau lebih
+    s.hours = s.minutes / 60;
+    s.programs = [...programs.values()].sort((a, b) => b.students - a.students || b.realized - a.realized || a.name.localeCompare(b.name));
+    s.tutors = [...tutors.values()].sort((a, b) => b.realized - a.realized || b.classes - a.classes || a.name.localeCompare(b.name));
+    s.months = months;
+    s.busiest = months.reduce((best, m, i) => (m.classes > months[best].classes || (m.classes === months[best].classes && m.students > months[best].students) ? i : best), 0);
+    s.memberCount = data.memberCount;
+    s.productSales = data.productSales ? data.productSales.map((row) => ({ name:cleanLabel(row.product_name || row.product_key), count:Number(row.sale_count || 0) })).filter((row) => row.count > 0).sort((a, b) => b.count - a.count) : null;
+    s.productsSold = s.productSales ? s.productSales.reduce((sum, row) => sum + row.count, 0) : null;
+    s.minutesFor = minutesFor; s.extra = merged.info; s.programChoices = merged.choices; s.tutorMerges = tutorMerges;
+    s.siteClasses = classes.filter((c) => c.source === "site").length;
+    return s;
+  }
+
+  // ===== Gambar slide (canvas 1080 px lebar) =====
+  const C = { ink:"#1c2850", edge:"#0d1532", night:"#243363", nightDeep:"#18224a", cream:"#fbf4e8", paper:"#fffaf0", sun:"#ffc94a", sunDeep:"#eaa91f", butter:"#ffe9a6", blue:"#3f7fd0", blueSoft:"#9cc0ee", sky:"#dbe8f7", coral:"#ff8370", mint:"#7fe0b6", lilac:"#c3b5ff", soft:"#586386", softDark:"#d6def1" };
+  const W = 1080;
+  const heightOf = (format) => (format === "story" ? 1920 : 1350);
+  const display = (weight, size) => `${weight} ${size}px Fredoka, Poppins, sans-serif`;
+  const body = (weight, size) => `${weight} ${size}px Poppins, sans-serif`;
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath(); ctx.moveTo(x + rad, y); ctx.arcTo(x + w, y, x + w, y + h, rad); ctx.arcTo(x + w, y + h, x, y + h, rad); ctx.arcTo(x, y + h, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath();
+  }
+  function box(ctx, x, y, w, h, r, fill, edge, line = 6, drop = 12) {
+    if (drop) { roundRect(ctx, x, y + drop, w, h, r); ctx.fillStyle = edge; ctx.fill(); }
+    roundRect(ctx, x, y, w, h, r); ctx.fillStyle = fill; ctx.fill();
+    if (line) { ctx.lineWidth = line; ctx.strokeStyle = edge; ctx.stroke(); }
+  }
+  function fitSize(ctx, text, font, maxWidth, size, min) {
+    let s = size;
+    for (; s > min; s -= 2) { ctx.font = font(s); if (ctx.measureText(text).width <= maxWidth) break; }
+    ctx.font = font(s); return s;
+  }
+  function ellipsize(ctx, text, maxWidth) {
+    if (ctx.measureText(text).width <= maxWidth) return text;
+    let t = text; while (t.length > 1 && ctx.measureText(t + "…").width > maxWidth) t = t.slice(0, -1);
+    return t.trimEnd() + "…";
+  }
+  // Teks dengan bagian tebal di antara *bintang*; dibungkus per kata. Mengembalikan y setelah baris terakhir.
+  function richText(ctx, text, x, y, maxWidth, size, color, strong, lineHeight = 1.42, align = "left") {
+    const tokens = [];
+    String(text).split(/(\*[^*]+\*)/).filter(Boolean).forEach((part) => {
+      const bold = part.startsWith("*") && part.endsWith("*");
+      (bold ? part.slice(1, -1) : part).split(/(\s+)/).filter(Boolean).forEach((word) => tokens.push({ word, bold, space:/^\s+$/.test(word) }));
+    });
+    const fontOf = (t) => body(t.bold ? 700 : 500, size);
+    const lines = [[]]; let width = 0;
+    tokens.forEach((t) => {
+      ctx.font = fontOf(t); const w = ctx.measureText(t.space ? " " : t.word).width;
+      if (!t.space && width + w > maxWidth && lines[lines.length - 1].length) { lines.push([]); width = 0; }
+      if (t.space && !lines[lines.length - 1].length) return;
+      lines[lines.length - 1].push({ ...t, w }); width += w;
+    });
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    lines.forEach((line, i) => {
+      while (line.length && line[line.length - 1].space) line.pop();
+      const total = line.reduce((sum, t) => sum + t.w, 0);
+      let cx = align === "center" ? x + (maxWidth - total) / 2 : x;
+      line.forEach((t) => { ctx.font = fontOf(t); ctx.fillStyle = t.bold ? strong : color; if (!t.space) ctx.fillText(t.word, cx, y + i * size * lineHeight); cx += t.w; });
+    });
+    return y + lines.length * size * lineHeight;
+  }
+  function sticker(ctx, text, x, y, o = {}) {
+    const size = o.size || 30, padX = o.padX || 26, h = size + (o.padY || 22);
+    ctx.font = display(600, size);
+    const letter = o.spacing == null ? 2.5 : o.spacing;
+    const tw = [...text].reduce((sum, ch) => sum + ctx.measureText(ch).width + letter, -letter);
+    const w = tw + padX * 2;
+    ctx.save(); ctx.translate(o.right ? x - w / 2 : x + w / 2, y + h / 2); ctx.rotate(((o.rotate || 0) * Math.PI) / 180);
+    box(ctx, -w / 2, -h / 2, w, h, o.radius == null ? h / 2 : o.radius, o.bg || C.coral, o.edge || C.edge, o.line == null ? 5 : o.line, o.drop == null ? 6 : o.drop);
+    ctx.fillStyle = o.fg || C.ink; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    let cx = -tw / 2; [...text].forEach((ch) => { ctx.fillText(ch, cx, 2); cx += ctx.measureText(ch).width + letter; });
+    ctx.restore(); return w;
+  }
+  function spark(ctx, x, y, r, color) {
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) { const a = (Math.PI / 4) * i - Math.PI / 2; const rad = i % 2 ? r * 0.34 : r; ctx[i ? "lineTo" : "moveTo"](x + Math.cos(a) * rad, y + Math.sin(a) * rad); }
+    ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+  }
+  function disc(ctx, cx, cy, r, edge) {
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+    for (let i = 0; i < 24; i++) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r + 4, (Math.PI / 12) * i, (Math.PI / 12) * (i + 1)); ctx.closePath(); ctx.fillStyle = i % 2 ? "#d2e3f8" : "#e4eefb"; ctx.fill(); }
+    ctx.restore(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.lineWidth = 6; ctx.strokeStyle = edge; ctx.stroke();
+  }
+  function mascot(ctx, img, cx, bottom, height) {
+    if (!img) return;
+    const w = (img.naturalWidth / img.naturalHeight) * height;
+    ctx.save(); ctx.shadowColor = "rgba(13,21,50,.22)"; ctx.shadowOffsetY = 12; ctx.shadowBlur = 0;
+    ctx.drawImage(img, cx - w / 2, bottom - height, w, height); ctx.restore();
+  }
+  function stage(ctx, img, cx, cy, r, edge, sparks = true) {
+    disc(ctx, cx, cy, r, edge);
+    mascot(ctx, img, cx, cy + r * 0.9, r * 1.86);
+    if (sparks) { spark(ctx, cx + r * 0.98, cy - r * 0.86, 26, C.sun); spark(ctx, cx - r * 1.08, cy + r * 0.2, 19, C.blueSoft); }
+  }
+  function bubble(ctx, text, x, y, rotate = -4) {
+    ctx.font = display(600, 38); const w = ctx.measureText(text).width + 56, h = 74;
+    ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate((rotate * Math.PI) / 180);
+    roundRect(ctx, -w / 2 + 8, -h / 2 + 10, w, h, 26); ctx.fillStyle = C.sun; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w * 0.1, h / 2 - 4); ctx.lineTo(w * 0.2, h / 2 + 24); ctx.lineTo(w * 0.3, h / 2 - 4); ctx.closePath(); ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = C.edge; ctx.stroke();
+    roundRect(ctx, -w / 2, -h / 2, w, h, 26); ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = C.edge; ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.fillRect(w * 0.1 + 5, h / 2 - 8, w * 0.2 - 10, 8);
+    ctx.fillStyle = C.ink; ctx.textBaseline = "middle"; ctx.textAlign = "center"; ctx.fillText(text, 0, 2); ctx.restore();
+  }
+
+  const THEMES = {
+    night:{ bg:C.nightDeep, sheet:C.night, text:C.cream, sub:C.softDark, strong:C.sun, edge:C.edge, onBg:C.cream, marker:C.blue, number:C.sun, stitch:"rgba(251,244,232,.2)", dots:"rgba(255,255,255,.05)", discEdge:C.cream },
+    blue:{ bg:C.blue, sheet:C.paper, text:C.ink, sub:C.soft, strong:C.ink, edge:C.ink, onBg:"#fff", marker:C.sun, number:C.ink, stitch:"rgba(28,40,80,.16)", dots:"rgba(255,255,255,.16)", discEdge:C.ink },
+    sun:{ bg:C.sun, sheet:C.paper, text:C.ink, sub:C.soft, strong:C.ink, edge:C.ink, onBg:C.ink, marker:C.coral, number:C.ink, stitch:"rgba(28,40,80,.16)", dots:"rgba(255,255,255,.3)", discEdge:C.ink },
+    coral:{ bg:C.coral, sheet:C.paper, text:C.ink, sub:C.soft, strong:C.ink, edge:C.ink, onBg:C.ink, marker:C.sun, number:C.ink, stitch:"rgba(28,40,80,.16)", dots:"rgba(255,255,255,.22)", discEdge:C.ink },
+    mint:{ bg:C.mint, sheet:C.paper, text:C.ink, sub:C.soft, strong:C.ink, edge:C.ink, onBg:C.ink, marker:C.sun, number:C.ink, stitch:"rgba(28,40,80,.16)", dots:"rgba(255,255,255,.3)", discEdge:C.ink },
+    lilac:{ bg:C.lilac, sheet:C.paper, text:C.ink, sub:C.soft, strong:C.ink, edge:C.ink, onBg:C.ink, marker:C.mint, number:C.ink, stitch:"rgba(28,40,80,.16)", dots:"rgba(255,255,255,.3)", discEdge:C.ink },
+    sky:{ bg:C.sky, sheet:C.paper, text:C.ink, sub:C.soft, strong:C.ink, edge:C.ink, onBg:C.ink, marker:C.blueSoft, number:C.ink, stitch:"rgba(28,40,80,.16)", dots:"rgba(63,127,208,.12)", discEdge:C.ink }
+  };
+
+  // Bingkai tiap slide: latar berbintik, lembar kertas, tab berlabel, nomor halaman, dan nama brand.
+  function frame(ctx, H, theme, tab, tabColor, page, pages) {
+    ctx.fillStyle = theme.bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = theme.dots;
+    for (let y = 30; y < H; y += 60) for (let x = (Math.round(y / 60) % 2 ? 30 : 60); x < W; x += 60) { ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); }
+    const sh = { x:54, y:128, w:W - 108, h:H - 128 - 132 };
+    box(ctx, sh.x, sh.y, sh.w, sh.h, 54, theme.sheet, theme.edge, 6, 14);
+    ctx.save(); ctx.setLineDash([16, 14]); ctx.lineWidth = 3; ctx.strokeStyle = theme.stitch; roundRect(ctx, sh.x + 20, sh.y + 20, sh.w - 40, sh.h - 40, 38); ctx.stroke(); ctx.restore();
+    sticker(ctx, tab.toUpperCase(), sh.x + 44, sh.y - 38, { bg:tabColor, rotate:-2, radius:22, size:30 });
+    ctx.font = display(600, 30); ctx.fillStyle = theme.onBg; ctx.textBaseline = "middle"; ctx.textAlign = "right";
+    ctx.fillText(`${String(page).padStart(2, "0")} / ${String(pages).padStart(2, "0")}`, sh.x + sh.w - 12, sh.y - 44);
+    ctx.textAlign = "left"; ctx.font = display(700, 36); ctx.fillText("Jeya's Club", sh.x + 8, H - 62);
+    ctx.textAlign = "right"; ctx.font = display(600, 30); ctx.fillText(`${YEAR} Wrapped`, sh.x + sh.w - 8, H - 62);
+    return { ...sh, cx:sh.x + 70, cw:sh.w - 140, tall:H > 1500 };
+  }
+  function bigNumber(ctx, text, x, y, maxWidth, size, theme) {
+    const s = fitSize(ctx, text, (v) => display(700, v), maxWidth, size, 120);
+    const w = ctx.measureText(text).width;
+    ctx.fillStyle = theme.marker; ctx.fillRect(x - 6, y - s * 0.2, w + 16, s * 0.18);
+    ctx.fillStyle = theme.number; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillText(text, x, y);
+    return { size:s, width:w };
+  }
+  // Pola umum: kalimat pembuka, angka raksasa, satuan, beberapa baris cerita, dan maskot di pojok bawah.
+  function numberSlide(ctx, H, o) {
+    const theme = THEMES[o.theme]; const f = frame(ctx, H, theme, o.tab, o.tabColor, o.page, o.pages);
+    let y = f.y + (f.tall ? 250 : 150);
+    ctx.font = body(600, 42); ctx.fillStyle = theme.sub; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillText(o.eyebrow, f.cx, y);
+    const n = bigNumber(ctx, o.number, f.cx, y + 300, f.cw, 330, theme);
+    y += 300 + 96;
+    ctx.font = display(700, 88); ctx.fillStyle = theme.text; ctx.fillText(o.unit, f.cx, y);
+    y += 92;
+    const textWidth = f.tall ? f.cw : f.cw - 330;
+    (o.lines || []).filter(Boolean).forEach((line) => { y = richText(ctx, line, f.cx, y, textWidth, 38, theme.sub, theme.strong) + 14; });
+    const r = f.tall ? 250 : 178;
+    stage(ctx, o.img, f.x + f.w - r - (f.tall ? 110 : 40), f.y + f.h - r - (f.tall ? 110 : 44), r, theme.discEdge);
+    return n;
+  }
+  function tile(ctx, x, y, w, h, value, label, theme, fill) {
+    box(ctx, x, y, w, h, 34, fill, theme.edge, 5, 9);
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillStyle = C.ink;
+    const s = fitSize(ctx, value, (v) => display(700, v), w * 0.44, Math.min(150, h * 0.66), 60);
+    const nw = ctx.measureText(value).width; ctx.fillText(value, x + 40, y + h / 2 + s * 0.34);
+    richText(ctx, label, x + 40 + nw + 34, y + h / 2 - (label.length > 26 ? 16 : -12), w - nw - 110, 36, C.ink, C.ink, 1.3);
+  }
+
+  const SLIDES = [
+    { key:"cover", name:"Cover", draw(ctx, H, st, p) {
+      const theme = THEMES.night; const f = frame(ctx, H, theme, "Rekap setahun", C.coral, p.page, p.pages);
+      let y = f.y + (f.tall ? 230 : 130);
+      sticker(ctx, "JEYA'S CLUB", f.cx, y - 50, { bg:C.sun, rotate:-2, edge:C.sunDeep, line:0, drop:7, size:32 });
+      ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+      const yearSize = f.tall ? 340 : 300, wordSize = f.tall ? 200 : 172, yearY = y + yearSize * 0.97, wordY = yearY + wordSize * 0.95;
+      ctx.font = display(700, yearSize); ctx.fillStyle = C.sun; ctx.fillText(String(YEAR), f.cx - 10, yearY);
+      ctx.font = display(700, wordSize); const ww = ctx.measureText("Wrapped").width;
+      ctx.fillStyle = C.blue; ctx.fillRect(f.cx - 6, wordY - wordSize * 0.2, ww + 16, wordSize * 0.17);
+      ctx.fillStyle = C.cream; ctx.fillText("Wrapped", f.cx, wordY);
+      ctx.save(); ctx.translate(f.cx, wordY + 58); ctx.rotate((-1.5 * Math.PI) / 180);
+      ctx.font = `italic 600 ${f.tall ? 46 : 40}px Fredoka, Poppins, sans-serif`; const tw = ctx.measureText("Setahun belajar bareng.").width, th = f.tall ? 74 : 66;
+      roundRect(ctx, 0, 0, tw + 44, th, 12); ctx.fillStyle = C.sun; ctx.fill(); ctx.fillStyle = C.ink; ctx.textBaseline = "middle"; ctx.fillText("Setahun belajar bareng.", 22, th / 2 + 2); ctx.restore();
+      const r = f.tall ? 290 : 158; const cx = f.x + f.w - r - (f.tall ? 120 : 60), cy = f.y + f.h - r - (f.tall ? 130 : 44);
+      stage(ctx, images.king, cx, cy, r, C.cream);
+      bubble(ctx, "What a year!", cx - r - (f.tall ? 190 : 330), cy - r * (f.tall ? 0.9 : 0.1));
+    } },
+    { key:"sessions", name:"Sesi", draw(ctx, H, st, p) {
+      const perWeek = st.realized / 52;
+      numberSlide(ctx, H, { theme:"blue", tab:"Sesi kelas", tabColor:C.sun, ...p, eyebrow:`Sepanjang ${YEAR} kita ngadain`, number:fmt(st.realized), unit:"sesi kelas", img:images.piala,
+        lines:[ st.booked > st.realized ? `dari *${fmt(st.booked)} sesi* yang dipesan.` : `Semua sesi yang dipesan jalan.`, perWeek >= 1 ? `Rata-rata *${fmt1(perWeek)} sesi* tiap minggu.` : "" ] });
+    } },
+    { key:"minutes", name:"Menit belajar", draw(ctx, H, st, p) {
+      const hours = Math.round(st.hours), days = st.hours / 24;
+      numberSlide(ctx, H, { theme:"sun", tab:"Waktu belajar", tabColor:C.coral, ...p, eyebrow:"Total waktu belajar bareng", number:fmt(st.minutes), unit:"menit", img:images.jatuh,
+        lines:[ `Itu *${fmt(hours)} jam* ngobrol, latihan, dan ketawa bareng.`, days >= 1 ? `Setara *${fmt1(days)} hari* nonstop.` : "" ] });
+    } },
+    { key:"students", name:"Siswa", draw(ctx, H, st, p) {
+      numberSlide(ctx, H, { theme:"coral", tab:"Siswa", tabColor:C.mint, ...p, eyebrow:"Yang belajar bareng kita", number:fmt(st.students), unit:"siswa", img:images.kids,
+        lines:[ `di *${fmt(st.classes)} kelas* sepanjang tahun.`, st.returning > 0 ? `*${fmt(st.returning)} siswa* balik lagi buat kelas berikutnya.` : "" ] });
+    } },
+    { key:"programs", name:"Program", skip:(st) => !st.programs.length, draw(ctx, H, st, p) {
+      const theme = THEMES.mint; const f = frame(ctx, H, theme, "Program", C.sun, p.page, p.pages);
+      let y = f.y + (f.tall ? 230 : 140);
+      ctx.font = body(600, 42); ctx.fillStyle = theme.sub; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillText("Program paling dicari", f.cx, y);
+      ctx.font = display(700, 96); ctx.fillStyle = theme.text; const top = st.programs.slice(0, f.tall ? 5 : 4); const max = top[0].students || 1;
+      ctx.fillText(top.length > 1 ? `Top ${top.length} ${YEAR}` : `Juara ${YEAR}`, f.cx, y + 112);
+      y += f.tall ? 240 : 190;
+      const rowH = Math.max(168, Math.min(f.tall ? 290 : 196, (f.y + f.h - 50 - y) / top.length)); const tints = [C.sun, C.blueSoft, C.coral, C.mint, C.lilac];
+      top.forEach((prog, i) => {
+        const ry = y + i * rowH;
+        ctx.beginPath(); ctx.arc(f.cx + 44, ry + 44, 44, 0, Math.PI * 2); ctx.fillStyle = tints[i]; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = theme.edge; ctx.stroke();
+        ctx.font = display(700, 50); ctx.fillStyle = C.ink; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(i + 1), f.cx + 44, ry + 47);
+        ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.font = display(600, 54); ctx.fillStyle = theme.text;
+        ctx.fillText(ellipsize(ctx, prog.name, f.cw - 120), f.cx + 112, ry + 62);
+        const bw = Math.max(90, (f.cw - 300) * (prog.students / max));
+        box(ctx, f.cx, ry + 100, bw, 46, 23, tints[i], theme.edge, 5, 6);
+        ctx.font = body(700, 34); ctx.fillStyle = theme.text; ctx.fillText(`${fmt(prog.students)} siswa`, f.cx + bw + 22, ry + 135);
+      });
+      const r = f.tall ? 170 : 118;
+      stage(ctx, images.book, f.x + f.w - r - 44, f.y + (f.tall ? 250 : 170), r, theme.discEdge, false);
+    } },
+    { key:"tutors", name:"Tutor", skip:(st) => !st.tutors.length, draw(ctx, H, st, p) {
+      const top = st.tutors[0];
+      numberSlide(ctx, H, { theme:"lilac", tab:"Tutor", tabColor:C.sun, ...p, eyebrow:"Semua itu dibimbing oleh", number:fmt(st.tutors.length), unit:"tutor", img:images.master,
+        lines:[ `yang nemenin siswa dari sesi pertama sampai terakhir.`, settings.showTutorName && top && top.realized > 0 ? `Paling banyak ngajar: *${top.name}*, ${fmt(top.realized)} sesi.` : "" ] });
+    } },
+    { key:"month", name:"Bulan teramai", skip:(st) => !st.classes, draw(ctx, H, st, p) {
+      const theme = THEMES.sky; const f = frame(ctx, H, theme, "Bulan teramai", C.coral, p.page, p.pages);
+      const best = st.months[st.busiest];
+      let y = f.y + (f.tall ? 250 : 150);
+      ctx.font = body(600, 42); ctx.fillStyle = theme.sub; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillText("Bulan paling ramai", f.cx, y);
+      const name = MONTHS[st.busiest];
+      const s = fitSize(ctx, name, (v) => display(700, v), f.cw - 260, 190, 110); const nw = ctx.measureText(name).width;
+      ctx.fillStyle = C.sun; ctx.fillRect(f.cx - 6, y + 190 - s * 0.2, nw + 16, s * 0.18);
+      ctx.fillStyle = theme.text; ctx.fillText(name, f.cx, y + 190);
+      y = richText(ctx, `*${fmt(best.classes)} kelas baru* dimulai, dengan *${fmt(best.students)} siswa*.`, f.cx, y + 280, f.cw - 40, 38, theme.sub, theme.strong);
+      const chartH = f.tall ? 780 : 330, chartBottom = f.y + f.h - 120, gap = 18, bw = (f.cw - gap * 11) / 12, max = Math.max(1, ...st.months.map((m) => m.classes));
+      st.months.forEach((m, i) => {
+        const h = Math.max(14, (chartH - 60) * (m.classes / max)); const x = f.cx + i * (bw + gap);
+        box(ctx, x, chartBottom - h, bw, h, 14, i === st.busiest ? C.coral : C.blueSoft, theme.edge, 4, 5);
+        ctx.font = display(600, 30); ctx.fillStyle = theme.sub; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillText(MONTH_INITIALS[i], x + bw / 2, chartBottom + 50);
+        if (m.classes > 0) { ctx.font = body(700, 26); ctx.fillStyle = theme.text; ctx.fillText(fmt(m.classes), x + bw / 2, chartBottom - h - 14); }
+      });
+      const r = f.tall ? 150 : 112;
+      stage(ctx, images.cari, f.x + f.w - r - 44, f.y + (f.tall ? 240 : 168), r, theme.discEdge, false);
+    } },
+    { key:"milestones", name:"Pencapaian", skip:(st) => !(st.finished > 0 || st.certificates > 0 || st.testimonials > 0), draw(ctx, H, st, p) {
+      const theme = THEMES.blue; const f = frame(ctx, H, theme, "Pencapaian", C.mint, p.page, p.pages);
+      let y = f.y + (f.tall ? 240 : 140);
+      ctx.font = body(600, 42); ctx.fillStyle = theme.sub; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillText("Yang bikin kita bangga", f.cx, y);
+      ctx.font = display(700, 96); ctx.fillStyle = theme.text; ctx.fillText("Sampai tuntas!", f.cx, y + 112);
+      y += f.tall ? 230 : 176;
+      const h = f.tall ? 236 : 200, gap = f.tall ? 40 : 30;
+      [[st.finished, "kelas selesai sampai pertemuan terakhir", C.butter], [st.certificates, "sertifikat diterbitkan", "#d9f5e8"], [st.testimonials, "testimoni masuk dari siswa", "#ffe1db"]]
+        .filter((row) => row[0] > 0).map(([value, label, fill]) => [fmt(value), label, fill])
+        .forEach(([value, label, fill], i) => tile(ctx, f.cx, y + i * (h + gap), f.cw, h, value, label, theme, fill));
+      if (f.tall) stage(ctx, images.ok, f.x + f.w - 210, f.y + f.h - 196, 150, theme.discEdge);
+    } },
+    { key:"beyond", name:"Di luar kelas", skip:(st) => !(st.memberCount > 0) && !(st.productsSold > 0), draw(ctx, H, st, p) {
+      const theme = THEMES.coral; const f = frame(ctx, H, theme, "Di luar kelas", C.sun, p.page, p.pages);
+      let y = f.y + (f.tall ? 240 : 140);
+      ctx.font = body(600, 42); ctx.fillStyle = theme.sub; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillText("Belajarnya nggak cuma di kelas", f.cx, y);
+      ctx.font = display(700, 96); ctx.fillStyle = theme.text; ctx.fillText("Makin rame!", f.cx, y + 112);
+      y += f.tall ? 230 : 176;
+      const rows = [];
+      if (st.memberCount > 0) rows.push([fmt(st.memberCount), "member terdaftar di jeyasclub.com", C.butter]);
+      if (st.productsSold > 0) rows.push([fmt(st.productsSold), `tes & produk digital terjual di ${YEAR}`, "#d9f5e8"]);
+      const h = f.tall ? 250 : 200, gap = f.tall ? 44 : 30;
+      rows.forEach(([value, label, fill], i) => tile(ctx, f.cx, y + i * (h + gap), f.cw, h, value, label, theme, fill));
+      y += rows.length * (h + gap) + 30;
+      if (st.productSales && st.productSales[0]) richText(ctx, `Paling laris: *${st.productSales[0].name}*.`, f.cx, y + 30, f.cw - (f.tall ? 0 : 300), 38, theme.sub, theme.strong);
+      const r = f.tall ? 210 : 150;
+      stage(ctx, images.love, f.x + f.w - r - 50, f.y + f.h - r - 50, r, theme.discEdge);
+    } },
+    { key:"closing", name:"Penutup", draw(ctx, H, st, p) {
+      const theme = THEMES.night; const f = frame(ctx, H, theme, "Terima kasih", C.sun, p.page, p.pages);
+      let y = f.y + (f.tall ? 250 : 150);
+      ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.font = display(700, 136); ctx.fillStyle = C.cream; ctx.fillText("Thank you,", f.cx, y + 100);
+      ctx.fillStyle = C.sun; ctx.fillText(`${YEAR}!`, f.cx, y + 240);
+      y += f.tall ? 360 : 280;
+      const cells = [[fmt(st.realized), "sesi kelas"], [fmt(st.minutes), "menit belajar"], [fmt(st.students), "siswa"], [fmt(st.tutors.length), "tutor"]];
+      const gap = 26, cw = (f.cw - gap) / 2, ch = f.tall ? 230 : 160;
+      cells.forEach(([value, label], i) => {
+        const x = f.cx + (i % 2) * (cw + gap), cy = y + Math.floor(i / 2) * (ch + gap);
+        box(ctx, x, cy, cw, ch, 30, C.cream, C.edge, 5, 9);
+        ctx.fillStyle = C.ink; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+        fitSize(ctx, value, (v) => display(700, v), cw - 64, f.tall ? 104 : 86, 44); ctx.fillText(value, x + 32, cy + ch * 0.56);
+        ctx.font = body(600, 32); ctx.fillStyle = C.soft; ctx.fillText(label, x + 32, cy + ch * 0.56 + 48);
+      });
+      y += 2 * (ch + gap) + (f.tall ? 90 : 66);
+      ctx.font = `italic 600 54px Fredoka, Poppins, sans-serif`; ctx.fillStyle = C.cream; ctx.textAlign = "left"; ctx.fillText(`See you in ${YEAR + 1}.`, f.cx, y);
+      ctx.font = body(600, 32); ctx.fillStyle = C.softDark; ctx.fillText("jeyasclub.com", f.cx, y + 52);
+      const r = f.tall ? 200 : 108;
+      stage(ctx, images.ok, f.x + f.w - r - (f.tall ? 70 : 44), f.y + f.h - r - (f.tall ? 70 : 36), r, C.cream);
+    } }
+  ];
+
+  // ===== Tampilan =====
+  function loadImage(src) { return new Promise((resolve) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = () => resolve(null); img.src = src; }); }
+  async function loadAssets() {
+    const files = { king:"/assets/wrapped/king.webp", piala:"/assets/optimized/piala-520.webp", jatuh:"/assets/wrapped/jatuh.webp", kids:"/assets/wrapped/kids.webp", book:"/assets/optimized/book-445.webp", master:"/assets/wrapped/master.webp", cari:"/assets/wrapped/cari.webp", ok:"/assets/wrapped/ok.webp", love:"/assets/wrapped/love.webp" };
+    const keys = Object.keys(files);
+    const [loaded] = await Promise.all([
+      Promise.all(keys.map((key) => loadImage(files[key]))),
+      document.fonts && document.fonts.load ? Promise.all(["700 100px Fredoka", "600 40px Fredoka", "500 40px Poppins", "600 40px Poppins", "700 40px Poppins"].map((font) => document.fonts.load(font).catch(() => {}))) : null
+    ]);
+    images = {}; keys.forEach((key, i) => { images[key] = loaded[i]; });
+  }
+
+  function activeSlides() { return stats ? SLIDES.filter((slide) => !(slide.skip && slide.skip(stats))) : []; }
+  function fileName(slide, index) { return `jeyasclub-wrapped-${YEAR}-${String(index + 1).padStart(2, "0")}-${slide.key}-${settings.format}.png`; }
+
+  function renderSlides() {
+    const list = activeSlides(); const H = heightOf(settings.format);
+    els.slides.innerHTML = list.map((slide, i) => `
+      <article class="slide-card${settings.off[slide.key] ? " off" : ""}" data-key="${slide.key}">
+        <canvas width="${W}" height="${H}" aria-label="Slide ${i + 1}: ${escapeHTML(slide.name)}"></canvas>
+        <div class="slide-meta">
+          <label><input type="checkbox" data-include="${slide.key}" ${settings.off[slide.key] ? "" : "checked"}> ${i + 1}. ${escapeHTML(slide.name)}</label>
+          <button class="btn small" type="button" data-download="${slide.key}">Download</button>
+        </div>
+      </article>`).join("");
+    list.forEach((slide, i) => {
+      const canvas = els.slides.querySelector(`[data-key="${slide.key}"] canvas`); const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, W, H); slide.draw(ctx, H, stats, { page:i + 1, pages:list.length });
+    });
+  }
+
+  function renderRates() {
+    els.rateNote.textContent = stats.zoomMedian
+      ? `Total menit = sesi terealisasi × menit per sesi tiap program. Bawaan ${stats.defaultMinutes} menit, diambil dari durasi tengah ${fmt(stats.zoomSessions)} jadwal Zoom ${YEAR}. Ubah kalau durasi programnya berbeda.`
+      : `Total menit = sesi terealisasi × menit per sesi tiap program. Bawaan ${stats.defaultMinutes} menit per sesi; ubah sesuai durasi tiap program.`;
+    els.rateGrid.innerHTML = stats.programs.map((prog) => `
+      <label class="rate-row"><span>${escapeHTML(prog.name)}<small>${fmt(prog.realized)} sesi terealisasi</small></span>
+      <input type="number" min="1" max="600" step="5" inputmode="numeric" data-rate="${escapeHTML(prog.name)}" value="${stats.minutesFor(prog.name)}" aria-label="Menit per sesi ${escapeHTML(prog.name)}"></label>`).join("")
+      || `<p class="muted">Belum ada kelas di ${YEAR}.</p>`;
+  }
+
+  function renderFacts() {
+    const st = stats; const top = st.tutors[0];
+    const rows = [
+      ["Sesi terealisasi", fmt(st.realized), `Jumlah meeting realized di tracker, untuk kelas yang tanggal order-nya di ${YEAR}.` + (st.extra && st.extra.added ? ` Termasuk ${fmt(st.extra.added)} kelas dari Excel; ${fmt(st.extra.estimated)} di antaranya belum FINISHED, jadi sesinya perkiraan dari status progres.` : "")],
+      ["Sesi dipesan", fmt(st.booked), "Jumlah total meeting dari kelas yang sama."],
+      ["Menit belajar", fmt(st.minutes), `Sesi terealisasi × menit per sesi tiap program (${fmt(Math.round(st.hours))} jam).`],
+      ["Siswa", fmt(st.students), "Nama siswa yang sama dihitung satu kali, walau ikut beberapa kelas. Nama yang tertulis terpotong dianggap orang yang sama."],
+      ["Kursi terisi", fmt(st.seats), "Jumlah siswa per kelas dijumlahkan; ini angka \"Total Siswa\" di Overview."],
+      ["Siswa yang balik lagi", fmt(st.returning), "Nama yang muncul di dua kelas atau lebih."],
+      ["Kelas", fmt(st.classes), "Satu booking (termasuk booking grup) dihitung satu kelas."],
+      ["Kelas tuntas", fmt(st.finished), "Semua meeting-nya sudah terealisasi."],
+      ["Tutor mengajar", fmt(st.tutors.length), (top ? `Sesi terbanyak: ${top.name} (${fmt(top.realized)} sesi).` : "-") + (st.tutorMerges.length ? ` Nama mirip dihitung satu tutor: ${st.tutorMerges.join(", ")}.` : "")],
+      ["Bulan teramai", st.classes ? MONTHS[st.busiest] : "-", st.classes ? `${fmt(st.months[st.busiest].classes)} kelas dengan tanggal order di bulan itu.` : "-"],
+      ["Sertifikat", fmt(st.certificates), "Siswa di kelas yang sertifikatnya sudah dicentang."],
+      ["Testimoni", fmt(st.testimonials), "Kelas atau siswa yang testimoninya sudah dicentang."],
+      ["Jadwal Zoom", fmt(st.zoomSessions), `Jadwal Zoom ${YEAR}, total ${fmt(Math.round(st.zoomMinutes / 60))} jam. Hanya pembanding, tidak masuk slide.`],
+      ["Member situs", st.memberCount == null ? "-" : fmt(st.memberCount), "Total akun terdaftar sampai sekarang, bukan khusus tahun ini."],
+      ["Tes & produk digital terjual", st.productsSold == null ? "-" : fmt(st.productsSold), `Checkout Mayar yang tercatat lewat webhook selama ${YEAR}.`]
+    ];
+    els.factsBody.innerHTML = rows.map(([label, value, how]) => `<tr><th scope="row">${escapeHTML(label)}</th><td class="num">${escapeHTML(value)}</td><td class="how">${escapeHTML(how)}</td></tr>`).join("");
+    els.factsNote.textContent = `Semua angka dihitung dari kelas dengan tanggal order 1 Januari–31 Desember ${YEAR}, sama seperti filter di Overview` + (stats.extra && stats.extra.added ? `, ditambah ${fmt(stats.extra.added)} kelas dari file Excel yang belum ada di website.` : ".");
+  }
+
+  function renderExtra() {
+    const info = stats.extra; els.extraClear.classList.toggle("hidden", !info); els.extraPickLabel.textContent = info ? "Ganti file Excel" : "Pilih file Excel";
+    if (!info) { els.extraSummary.textContent = "Belum ada file Excel yang dimuat."; els.extraDetail.innerHTML = ""; return; }
+    els.extraSummary.textContent = info.found
+      ? `${info.file}: ${fmt(info.found)} kelas dengan tanggal order ${YEAR}. ${fmt(info.skipped)} sudah ada di website (dilewati), ${fmt(info.added)} ditambahkan ke hitungan Wrapped.`
+      : `${info.file}: tidak ada kelas dengan tanggal order ${YEAR} di file ini.`;
+    if (!info.found) { els.extraDetail.innerHTML = ""; return; }
+    const both = info.months.some((m) => m.site > 0 && m.added > 0);
+    const monthRows = info.months.map((m, i) => (m.site || m.added || m.skipped) ? `<tr class="${m.site > 0 && m.added > 0 ? "both" : ""}"><td>${MONTHS[i]}</td><td>${fmt(m.site)}</td><td>${fmt(m.added)}</td><td>${fmt(m.skipped)}</td><td>${fmt(m.site + m.added)}</td></tr>` : "").join("");
+    const kindRows = KINDS.filter(([kind]) => info.kinds[kind]).map(([kind, label]) => `
+      <label class="rate-row" style="grid-template-columns:minmax(0, 1fr);gap:6px"><span>${escapeHTML(label)}<small>${fmt(info.kinds[kind])} kelas dari Excel</small></span>
+      <select data-kind="${kind}" aria-label="Program website untuk ${escapeHTML(label)}">${[label, ...info.choices.names.filter((name) => name !== label)].map((name) => `<option value="${escapeHTML(name)}"${name === info.choices.chosen[kind] ? " selected" : ""}>${escapeHTML(name)}${name === label && !info.choices.names.includes(label) ? " (nama dari Excel)" : ""}</option>`).join("")}</select></label>`).join("");
+    const progressRows = PROGRESS.map(([key, text]) => `
+      <label class="rate-row"><span>${text}<small>${fmt(info.progress[key] || 0)} kelas</small></span>
+      <input type="number" min="0" max="100" step="5" inputmode="numeric" data-progress="${key}" value="${progressPct(key)}" aria-label="Persen sesi terealisasi untuk status ${text}"></label>`).join("");
+    els.extraDetail.innerHTML = `
+      <div class="mini-wrap"><table class="mini"><thead><tr><th scope="col">Bulan order</th><th scope="col">Di website</th><th scope="col">Ditambah dari Excel</th><th scope="col">Dilewati</th><th scope="col">Total</th></tr></thead><tbody>${monthRows}</tbody>
+      <tfoot><tr><td>${YEAR}</td><td>${fmt(stats.siteClasses)}</td><td>${fmt(info.added)}</td><td>${fmt(info.skipped)}</td><td>${fmt(stats.classes)}</td></tr></tfoot></table></div>
+      ${both ? `<p class="muted" style="font-size:12.5px;margin-top:8px">Baris kuning: bulan itu punya kelas di website dan juga tambahan dari Excel. Kelas dianggap sama kalau nama siswanya sama dan tanggal order-nya berjarak paling jauh 3 hari; cek bulan itu kalau totalnya terasa kebanyakan.</p>` : ""}
+      <p class="sub-h">Kelas dari Excel dihitung sebagai program</p><p class="muted">Pilih nama program website yang sama, supaya tidak muncul sebagai dua program berbeda.</p>
+      <div class="rate-grid" style="margin-top:10px;grid-template-columns:repeat(auto-fill, minmax(320px, 1fr))">${kindRows}</div>
+      <p class="sub-h">Perkiraan sesi terealisasi dari kolom Progres</p><p class="muted">Excel hanya mencatat status, bukan jumlah sesi. Persen di bawah ini dikalikan dengan jumlah pertemuan kelasnya.</p>
+      <div class="rate-grid" style="margin-top:10px">${progressRows}</div>`;
+  }
+  async function importExtra(file) {
+    els.extraMessage.className = "status"; els.extraMessage.textContent = "Membaca file...";
+    try {
+      const rows = extractClasses(await readWorkbook(await file.arrayBuffer()));
+      if (!rows.length) throw new Error("tidak ada sheet dengan kolom Nama Peserta dan Tanggal order");
+      const ofYear = rows.filter((row) => row.date.startsWith(`${YEAR}-`));
+      extra = { file:file.name, rows:ofYear }; saveExtra(); renderAll();
+      els.extraMessage.textContent = ofYear.length ? "File terbaca. Data tersimpan di browser ini sampai kamu klik Hapus data Excel." : "";
+    } catch (error) {
+      console.warn("Excel import failed:", error);
+      els.extraMessage.className = "status bad"; els.extraMessage.textContent = `File belum bisa dibaca: ${error && error.message ? error.message : "format tidak dikenali"}.`;
+    }
+    els.extraFile.value = "";
+  }
+  els.extraFile.addEventListener("change", () => { if (els.extraFile.files && els.extraFile.files[0]) importExtra(els.extraFile.files[0]); });
+  els.extraClear.addEventListener("click", () => { extra = null; saveExtra(); els.extraMessage.className = "status"; els.extraMessage.textContent = "Data Excel dihapus dari browser ini."; renderAll(); });
+  els.extraDetail.addEventListener("change", (event) => {
+    const select = event.target.closest("[data-kind]"), input = event.target.closest("[data-progress]");
+    if (select) settings.programMap[select.dataset.kind] = select.value;
+    else if (input) { const value = Number(input.value); if (input.value !== "" && Number.isFinite(value) && value >= 0 && value <= 100) settings.progress[input.dataset.progress] = value; else delete settings.progress[input.dataset.progress]; }
+    else return;
+    saveSettings(); renderAll();
+  });
+
+  function renderAll() {
+    if (!raw) return;
+    stats = computeStats(raw);
+    els.showTutorName.checked = settings.showTutorName;
+    document.querySelectorAll("[data-format]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.format === settings.format)));
+    renderSlides(); renderRates(); renderFacts(); renderExtra();
+    els.status.textContent = stats.classes
+      ? `${fmt(stats.classes)} kelas dengan tanggal order di ${YEAR}${stats.extra && stats.extra.added ? ` (${fmt(stats.siteClasses)} dari website + ${fmt(stats.extra.added)} dari Excel)` : ""}. Centang slide yang mau diunduh, lalu klik Download semua.`
+      : `Belum ada kelas dengan tanggal order di ${YEAR}.`;
+  }
+
+  async function refresh() {
+    if (!supabaseClient || !isAdmin()) return;
+    els.refresh.disabled = true; els.refresh.textContent = "Memuat..."; els.status.textContent = "Memuat data kelas...";
+    try {
+      const [data] = await Promise.all([loadData(), images ? null : loadAssets()]);
+      raw = data; renderAll();
+    } catch (error) {
+      console.warn("Wrapped load failed:", error);
+      els.status.textContent = "Data kelas belum bisa dimuat. Coba Refresh, atau login ulang.";
+    }
+    els.refresh.disabled = false; els.refresh.textContent = "Refresh";
+  }
+
+  function downloadCanvas(canvas, name) {
+    return new Promise((resolve) => canvas.toBlob((blob) => {
+      if (!blob) return resolve(false);
+      const url = URL.createObjectURL(blob); const a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000); resolve(true);
+    }, "image/png"));
+  }
+  async function downloadAll() {
+    const list = activeSlides(); els.downloadAll.disabled = true;
+    for (let i = 0; i < list.length; i++) {
+      if (settings.off[list[i].key]) continue;
+      await downloadCanvas(els.slides.querySelector(`[data-key="${list[i].key}"] canvas`), fileName(list[i], i));
+      await new Promise((resolve) => setTimeout(resolve, 350));
+    }
+    els.downloadAll.disabled = false;
+  }
+
+  els.slides.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-download]"); if (!button) return;
+    const list = activeSlides(); const index = list.findIndex((slide) => slide.key === button.dataset.download);
+    if (index >= 0) downloadCanvas(els.slides.querySelector(`[data-key="${list[index].key}"] canvas`), fileName(list[index], index));
+  });
+  els.slides.addEventListener("change", (event) => {
+    const input = event.target.closest("[data-include]"); if (!input) return;
+    if (input.checked) delete settings.off[input.dataset.include]; else settings.off[input.dataset.include] = true;
+    saveSettings(); input.closest(".slide-card").classList.toggle("off", !input.checked);
+  });
+  els.rateGrid.addEventListener("change", (event) => {
+    const input = event.target.closest("[data-rate]"); if (!input) return;
+    const value = Number(input.value);
+    if (Number.isFinite(value) && value > 0) settings.minutes[input.dataset.rate] = value; else delete settings.minutes[input.dataset.rate];
+    saveSettings(); renderAll();
+  });
+  els.showTutorName.addEventListener("change", () => { settings.showTutorName = els.showTutorName.checked; saveSettings(); renderAll(); });
+  document.querySelectorAll("[data-format]").forEach((button) => button.addEventListener("click", () => { settings.format = button.dataset.format; saveSettings(); renderAll(); }));
+  els.refresh.addEventListener("click", refresh);
+  els.downloadAll.addEventListener("click", downloadAll);
+
+  async function showDashboard() {
+    els.loginScreen.classList.add("hidden"); els.dashboard.classList.add("open"); els.logout.classList.remove("hidden");
+    await refresh();
+  }
+  async function init() {
+    if (!supabaseClient) { showLogin("Supabase belum bisa dimuat. Coba refresh halaman."); return; }
+    const { data } = await supabaseClient.auth.getSession();
+    currentSession = data.session;
+    if (isAdmin()) showDashboard(); else showLogin();
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      const previousUserId = currentSession && currentSession.user ? currentSession.user.id : "";
+      currentSession = session;
+      if (!session || !isAdmin()) { showLogin(); return; }
+      if (event === "SIGNED_IN" && session.user.id !== previousUserId) showDashboard();
+    });
+  }
+  els.loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = els.email.value.trim().toLowerCase();
+    if (!adminEmails.has(email)) { setAuthMessage("Akun ini tidak punya akses admin.", "bad"); return; }
+    els.loginButton.disabled = true; els.loginButton.textContent = "Login...";
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: els.password.value });
+    els.loginButton.disabled = false; els.loginButton.textContent = "Login";
+    if (error) { setAuthMessage("Login gagal. Cek email dan password.", "bad"); return; }
+    currentSession = data.session; els.password.value = "";
+    if (isAdmin()) showDashboard();
+  });
+  els.logout.addEventListener("click", async () => { await supabaseClient.auth.signOut(); currentSession = null; showLogin(); });
+  init();
+</script>
+</body>
+</html>
