@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocabite Wrapped | Jeya's Club</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/assets/favicon/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+<link rel="manifest" href="/assets/favicon/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  :root { --blue:#1A6FE8; --blue-dark:#1558c0; --blue-light:#E8F1FD; --yellow:#FFE27A; --yellow-soft:#FFF8DA; --ink:#111322; --text:#1a1a2e; --muted:#64748b; --white:#fff; --bg:#f5f9ff; --border:#111322; --green:#16a46c; --red:#dc2626; --shadow:#0c1b36; }
+  body { min-height:100vh; font-family:'Poppins', Arial, sans-serif; color:var(--text); background:linear-gradient(135deg, rgba(26,111,232,.08) 0 14px, transparent 14px 120px), linear-gradient(45deg, transparent 0 88px, rgba(255,226,122,.34) 88px 94px, transparent 94px 180px), var(--bg); }
+  button, input { font:inherit; }
+  .hidden { display:none !important; }
+  .topbar { position:sticky; top:0; z-index:10; min-height:72px; padding:0 24px; display:flex; align-items:center; justify-content:space-between; gap:18px; background:rgba(255,255,255,.96); border-bottom:3px solid var(--ink); backdrop-filter:blur(10px); }
+  .brand { display:inline-flex; align-items:center; gap:12px; color:var(--text); text-decoration:none; font-weight:900; }
+  .brand img { width:89px; height:38px; object-fit:contain; }
+  .topbar-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; justify-content:flex-end; }
+  .admin-nav { display:flex; align-items:center; gap:4px; padding:5px; border:2.5px solid var(--ink); border-radius:16px; background:#fff; box-shadow:4px 5px 0 var(--shadow); }
+  .nav-link { min-height:36px; border-radius:10px; padding:8px 12px; display:inline-flex; align-items:center; justify-content:center; color:var(--muted); font-size:13px; font-weight:900; text-decoration:none; white-space:nowrap; }
+  .nav-link:hover, .nav-link.active { background:var(--blue-light); color:var(--blue-dark); }
+  .btn { min-height:42px; border-radius:12px; padding:10px 15px; display:inline-flex; align-items:center; justify-content:center; gap:8px; border:2.5px solid var(--ink); background:var(--white); color:var(--text); box-shadow:3px 4px 0 var(--shadow); font-size:13px; font-weight:900; text-decoration:none; cursor:pointer; transition:transform .16s ease, box-shadow .16s ease, background .16s ease; }
+  .btn:hover { transform:translateY(-1px); box-shadow:4px 5px 0 var(--shadow); }
+  .btn:disabled { opacity:.55; cursor:wait; transform:none; }
+  .btn.primary { background:var(--blue); color:var(--white); box-shadow:4px 5px 0 var(--shadow); }
+  .btn.danger { color:var(--red); background:#fff1f2; }
+  .btn.small { min-height:36px; padding:7px 12px; font-size:12px; border-radius:10px; }
+  .shell { width:min(1180px, calc(100% - 32px)); margin:0 auto; padding:32px 0 56px; }
+  .login-screen { min-height:calc(100vh - 64px); display:grid; place-items:center; padding:32px 16px; }
+  .login-card, .panel { background:var(--white); border:3px solid var(--ink); border-radius:18px; box-shadow:8px 9px 0 var(--shadow); }
+  .login-card { width:min(430px, 100%); padding:28px; display:grid; gap:18px; }
+  .eyebrow { width:max-content; max-width:100%; color:var(--ink); background:var(--yellow); border:2.5px solid var(--ink); border-radius:999px; padding:6px 12px; font-size:12px; font-weight:900; letter-spacing:.4px; text-transform:uppercase; box-shadow:3px 4px 0 var(--shadow); }
+  .eyebrow + h1, .eyebrow + h2 { margin-top:12px; }
+  h1 { font-size:clamp(32px, 5vw, 48px); line-height:1.04; font-weight:900; }
+  h2 { font-size:22px; line-height:1.18; font-weight:900; }
+  .muted { color:var(--muted); font-size:14px; line-height:1.7; }
+  .form { display:grid; gap:14px; }
+  label { display:grid; gap:8px; color:var(--text); font-size:13px; font-weight:800; }
+  input[type="email"], input[type="password"], input[type="text"] { display:block; width:100%; min-width:0; min-height:48px; border:2.5px solid var(--ink); border-radius:12px; background:var(--white); color:var(--text); padding:11px 13px; outline:none; box-shadow:2px 3px 0 rgba(12,27,54,.95); font-weight:800; }
+  input:focus { border-color:var(--blue); box-shadow:0 0 0 4px rgba(26,111,232,.18), 2px 3px 0 rgba(12,27,54,.95); }
+  .status { min-height:22px; color:var(--muted); font-size:13px; line-height:1.55; }
+  .status.bad { color:var(--red); }
+  .dashboard { display:none; }
+  .dashboard.open { display:block; }
+
+  .hero-row { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:18px 24px; margin-bottom:26px; }
+  .hero-row .muted { max-width:640px; margin-top:8px; }
+  .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; }
+  .seg { display:inline-flex; padding:4px; gap:4px; border:2.5px solid var(--ink); border-radius:14px; background:#fff; box-shadow:3px 4px 0 var(--shadow); }
+  .seg button { min-height:34px; padding:6px 12px; border:0; border-radius:9px; background:none; color:var(--muted); font-size:12.5px; font-weight:900; cursor:pointer; white-space:nowrap; }
+  .seg button[aria-pressed="true"] { background:var(--blue); color:#fff; }
+  .slides { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:26px 22px; }
+  .slide-card { display:grid; gap:10px; align-content:start; }
+  .slide-card canvas { display:block; width:100%; height:auto; border:3px solid var(--ink); border-radius:16px; box-shadow:6px 7px 0 var(--shadow); background:#fff; }
+  .slide-card.off canvas { opacity:.35; }
+  .slide-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .slide-meta label { display:inline-flex; grid-template-columns:none; align-items:center; gap:7px; font-size:12.5px; font-weight:800; cursor:pointer; min-width:0; }
+  .slide-meta input { width:17px; height:17px; accent-color:var(--blue); flex:0 0 auto; }
+  .panel { margin-top:30px; overflow:hidden; }
+  .panel-head { padding:18px 22px; border-bottom:3px solid var(--ink); background:var(--yellow-soft); display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:12px 18px; }
+  .panel-head > div { flex:1 1 320px; min-width:0; }
+  .panel-head p { margin-top:4px; }
+  .panel-body { padding:6px 22px 22px; }
+  table.facts { width:100%; border-collapse:collapse; font-size:13.5px; }
+  table.facts th, table.facts td { padding:10px 8px; border-bottom:1.5px solid #e2e8f0; text-align:left; vertical-align:middle; }
+  table.facts th { width:30%; font-weight:800; }
+  table.facts th label { display:block; font:inherit; cursor:pointer; }
+  table.facts td.val { width:270px; }
+  table.facts td.val input { min-height:40px; padding:7px 10px; }
+  table.facts td.val input.changed { background:#fff7df; }
+  table.facts td.how { color:var(--muted); font-size:12.5px; line-height:1.55; }
+  table.facts tr.group th { padding-top:22px; border-bottom:2.5px solid var(--ink); font-size:12px; letter-spacing:.5px; text-transform:uppercase; color:var(--blue-dark); }
+  table.facts input.bad { border-color:var(--red); }
+  @media (max-width:760px) {
+    body { overflow-x:hidden; }
+    .topbar { align-items:flex-start; flex-direction:column; padding:10px 12px; gap:12px; }
+    .topbar-actions { width:100%; display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:10px; }
+    .admin-nav { max-width:100%; min-width:0; overflow-x:auto; scrollbar-width:none; }
+    .admin-nav::-webkit-scrollbar { display:none; }
+    .shell { width:min(100% - 24px, 1180px); padding-top:24px; }
+    .slides { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px 14px; }
+    .panel-head, .panel-body { padding-left:16px; padding-right:16px; }
+    table.facts td.how { display:none; }
+    table.facts th { width:auto; }
+    table.facts td.val { width:46%; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><img src="/assets/logo2.png" alt="Jeya's Club"></a>
+    <div class="topbar-actions">
+      <nav class="admin-nav" aria-label="Admin navigation">
+        <a class="nav-link" href="/admin/">Dashboard</a>
+        <a class="nav-link" href="/admin/overview/">Overview</a>
+        <a class="nav-link" href="/admin/finance/">Finance</a>
+        <a class="nav-link" href="/admin/finance-2/">Accounting</a>
+        <a class="nav-link" href="/admin/database/">Database</a>
+        <a class="nav-link" href="/input/">Input</a>
+        <a class="nav-link" href="/admin/wrapped/">Wrapped</a>
+        <a class="nav-link active" href="/admin/wrapped-vocabite/">Wrapped Vocabite</a>
+      </nav>
+      <button class="btn danger hidden" type="button" id="logoutButton">Logout</button>
+    </div>
+  </header>
+
+  <section class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div>
+        <p class="eyebrow">Admin Only</p>
+        <h1>Vocabite Wrapped</h1>
+        <p class="muted">Rekap tahun pertama Vocabite dalam bentuk slide yang bisa diunduh. Login memakai akun admin Jeya's Club.</p>
+      </div>
+      <form class="form" id="loginForm">
+        <label>Email<input id="emailInput" type="email" autocomplete="email" required placeholder="jihamalia@gmail.com"></label>
+        <label>Password<input id="passwordInput" type="password" autocomplete="current-password" required minlength="6"></label>
+        <button class="btn primary" type="submit" id="loginButton">Login</button>
+        <p class="status" id="authMessage">Hanya jihamalia@gmail.com dan jeyasclub@gmail.com.</p>
+      </form>
+    </div>
+  </section>
+
+  <main class="shell dashboard" id="dashboard">
+    <div class="hero-row">
+      <div>
+        <p class="eyebrow">Wrapped Vocabite</p>
+        <h1>Vocabite 2026 Wrapped</h1>
+        <p class="muted" id="statusLabel">Menyiapkan slide...</p>
+      </div>
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Ukuran gambar">
+          <button type="button" data-format="feed" aria-pressed="true">Feed 4:5</button>
+          <button type="button" data-format="story" aria-pressed="false">Story 9:16</button>
+        </div>
+        <button class="btn primary" type="button" id="downloadAllButton">Download semua</button>
+      </div>
+    </div>
+
+    <section class="slides" id="slides" aria-label="Slide Wrapped Vocabite"></section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2>Angka di balik Wrapped</h2><p class="muted" id="factsNote"></p></div>
+        <button class="btn small hidden" type="button" id="resetButton">Kembalikan angka asli</button>
+      </div>
+      <div class="panel-body"><table class="facts"><tbody id="factsBody"></tbody></table></div>
+    </section>
+  </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const supabaseUrl = "https://ingeqwcpfuugcyafbecl.supabase.co";
+  const supabaseAnonKey = "sb_publishable_X2cELb4JGEOZ102xgjdHXw_UwNBG-wM";
+  const supabaseClient = window.supabase ? window.supabase.createClient(supabaseUrl, supabaseAnonKey) : null;
+  const adminEmails = new Set(["jihamalia@gmail.com", "jeyasclub@gmail.com"]);
+  let currentSession = null;
+
+  const YEAR = 2026;
+  const SETTINGS_KEY = `jeyasclub_wrapped_vocabite_${YEAR}`;
+  // Angka diambil dari database Vocabite pada tanggal ini (hitungan saja, tanpa data perorangan).
+  const SNAPSHOT_LABEL = "29 Desember 2026";
+
+  // key, label, nilai, cara hitung. Nilai teks ditandai dengan type "text".
+  const FIELDS = [
+    { group:"Learner" },
+    { key:"learners", label:"Learner terdaftar", value:9988, how:"Jumlah akun Vocabite. Akun pertama dibuat 7 September 2026." },
+    { key:"busiestDay", label:"Hari paling ramai", value:"20 November", type:"text", how:"Tanggal dengan akun baru terbanyak (WIB)." },
+    { key:"busiestDayLearners", label:"Akun baru di hari itu", value:1484, how:"Akun yang dibuat pada hari paling ramai." },
+    { group:"Pocket" },
+    { key:"words", label:"Kata tersimpan", value:51037, how:"Semua kartu kata yang ada di Pocket para learner." },
+    { key:"savers", label:"Learner yang menyimpan kata", value:5545, how:"Akun yang Pocket-nya berisi minimal satu kata." },
+    { key:"distinctWords", label:"Kata berbeda", value:9110, how:"Kata yang sama (huruf besar/kecil diabaikan) dihitung satu kali." },
+    { key:"biggestPocket", label:"Pocket paling tebal", value:522, how:"Jumlah kata di Pocket terbesar." },
+    { key:"topWord", label:"Kata paling banyak disimpan", value:"abandon", type:"text", how:"Kata yang ada di Pocket paling banyak learner." },
+    { key:"topWordSavers", label:"Learner yang menyimpan kata itu", value:1024, how:"Jumlah learner yang menyimpan kata nomor satu." },
+    { key:"runnerUps", label:"Peringkat 2 sampai 5", value:"a, accuse, acquire, above", type:"text", how:"Dipisah koma. Tersimpan oleh 591, 580, 533, dan 506 learner." },
+    { group:"Latihan" },
+    { key:"reviews", label:"Kali review", value:24267, how:"Jumlah review kartu di Pocket (Training dan Daily Recall)." },
+    { key:"remembered", label:"Review yang berhasil diingat", value:18671, how:"Review dengan jawaban Almost atau I knew it. Persennya dihitung dari sini." },
+    { key:"reviewers", label:"Learner yang latihan", value:3005, how:"Akun dengan minimal satu review." },
+    { key:"oxfordKnown", label:"Kata Oxford ditandai Known", value:735216, how:"Tanda Known di daftar Oxford 3000 dan Oxford 5000." },
+    { key:"oxfordLearners", label:"Learner yang menandai", value:5318, how:"Akun yang menandai minimal satu kata Oxford." },
+    { group:"Per bulan" },
+    { key:"joinSep", label:"Learner baru September", value:29, how:"Akun dibuat 7–30 September." },
+    { key:"joinOct", label:"Learner baru Oktober", value:1137, how:"Akun dibuat di Oktober." },
+    { key:"joinNov", label:"Learner baru November", value:6330, how:"Akun dibuat di November." },
+    { key:"joinDec", label:"Learner baru Desember", value:2492, how:`Akun dibuat 1 Desember sampai ${SNAPSHOT_LABEL}.` },
+    { key:"wordsSep", label:"Kata tersimpan September", value:95, how:"Kata yang masuk Pocket di bulan itu dan masih tersimpan." },
+    { key:"wordsOct", label:"Kata tersimpan Oktober", value:3730, how:"Kata yang masuk Pocket di bulan itu dan masih tersimpan." },
+    { key:"wordsNov", label:"Kata tersimpan November", value:30393, how:"Kata yang masuk Pocket di bulan itu dan masih tersimpan." },
+    { key:"wordsDec", label:"Kata tersimpan Desember", value:16819, how:`Sampai ${SNAPSHOT_LABEL}.` },
+    { group:"Bareng-bareng" },
+    { key:"friendships", label:"Pertemanan terjalin", value:525, how:"Permintaan teman yang diterima." },
+    { key:"classMembers", label:"Anggota Classroom", value:1574, how:"Keanggotaan aktif di semua Classroom (3 kelas)." },
+    { key:"submissions", label:"Assignment dikumpulkan", value:1091, how:"Jawaban assignment Classroom yang masuk." },
+    { key:"longestStreak", label:"Streak terpanjang (hari)", value:55, how:"Streak kunjungan harian paling panjang." },
+    { key:"countries", label:"Negara", value:51, how:"Negara yang terdeteksi dari jaringan learner. Lima teratas: Indonesia, Malaysia, Jepang, Mesir, Singapura." },
+    { group:"Google Play" },
+    { key:"rating", label:"Rating", value:"4.9", type:"text", how:"Sama dengan yang tertulis di vocabite.jeyasclub.com." },
+    { key:"downloads", label:"Download", value:"10K+", type:"text", how:"Sama dengan yang tertulis di vocabite.jeyasclub.com." }
+  ];
+  const FIELD = new Map(FIELDS.filter((f) => f.key).map((f) => [f.key, f]));
+  const MONTHS = [["Sep", "September", "joinSep", "wordsSep"], ["Okt", "Oktober", "joinOct", "wordsOct"], ["Nov", "November", "joinNov", "wordsNov"], ["Des", "Desember", "joinDec", "wordsDec"]];
+
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    loginScreen:$("loginScreen"), dashboard:$("dashboard"), loginForm:$("loginForm"), email:$("emailInput"), password:$("passwordInput"),
+    loginButton:$("loginButton"), authMessage:$("authMessage"), logout:$("logoutButton"), status:$("statusLabel"),
+    slides:$("slides"), downloadAll:$("downloadAllButton"), factsBody:$("factsBody"), factsNote:$("factsNote"), reset:$("resetButton")
+  };
+  const fmt = (value) => new Intl.NumberFormat("id-ID").format(Number(value || 0));
+  const escapeHTML = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" }[c]));
+
+  function isAdmin(session = currentSession) {
+    const email = session && session.user && session.user.email ? session.user.email.toLowerCase() : "";
+    return adminEmails.has(email);
+  }
+  function setAuthMessage(message, type = "") { els.authMessage.className = `status ${type}`.trim(); els.authMessage.textContent = message; }
+  function showLogin(message = "Hanya jihamalia@gmail.com dan jeyasclub@gmail.com.") {
+    els.loginScreen.classList.remove("hidden"); els.dashboard.classList.remove("open"); els.logout.classList.add("hidden"); els.slides.innerHTML = ""; setAuthMessage(message);
+  }
+
+  // ===== Pengaturan (tersimpan di browser ini) =====
+  function loadSettings() {
+    try { const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); return { off: s.off || {}, format: s.format === "story" ? "story" : "feed", values: s.values && typeof s.values === "object" ? s.values : {} }; }
+    catch { return { off:{}, format:"feed", values:{} }; }
+  }
+  function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} }
+  let settings = loadSettings();
+  let stats = null;   // angka yang dipakai slide
+  let images = null;  // logo dan maskot
+
+  // Angka bisa diganti dari tabel di bawah; isian yang tidak wajar diabaikan dan angka aslinya dipakai.
+  function parseValue(field, input) {
+    const text = String(input == null ? "" : input).trim();
+    if (field.type === "text") return text && text.length <= 60 ? text : null;
+    const digits = text.replace(/[.\s]/g, "");
+    if (!/^\d{1,9}$/.test(digits)) return null;
+    return Number(digits);
+  }
+  function computeStats() {
+    const s = {};
+    FIELD.forEach((field, key) => { const custom = key in settings.values ? parseValue(field, settings.values[key]) : null; s[key] = custom == null ? field.value : custom; });
+    s.changed = [...FIELD.keys()].filter((key) => s[key] !== FIELD.get(key).value);
+    s.rememberedPct = s.reviews > 0 ? Math.min(100, Math.round((s.remembered / s.reviews) * 100)) : 0;
+    s.months = MONTHS.map(([short, name, joinKey, wordsKey]) => ({ short, name, joined:s[joinKey], words:s[wordsKey] }));
+    s.busiest = s.months.reduce((best, m, i) => (m.joined > s.months[best].joined ? i : best), 0);
+    s.runners = String(s.runnerUps).split(",").map((w) => w.trim()).filter(Boolean).slice(0, 4);
+    s.oxfordAverage = s.oxfordLearners > 0 ? Math.round(s.oxfordKnown / s.oxfordLearners) : 0;
+    return s;
+  }
+
+  // ===== Gambar slide (canvas 1080 px lebar) =====
+  const W = 1080;
+  const heightOf = (format) => (format === "story" ? 1920 : 1350);
+  const font = (weight, size, italic = false) => `${italic ? "italic " : ""}${weight} ${size}px Poppins, sans-serif`;
+  const V = { blue:"#166bea", blueDeep:"#0d4fb5", navy:"#142c50", ink:"#19273c", ice:"#eaf3f8", line:"#d7e4ed", muted:"#5b6b7f", yellow:"#ffdf88", gold:"#f5b83d", white:"#ffffff" };
+  const THEMES = {
+    ice:{ bg:["#f6fafd", "#dceaf4"], text:V.ink, sub:V.muted, strong:V.ink, accent:V.blue, number:V.ink, ring:"rgba(22,107,234,.07)", spark:V.gold, pill:"#ffffff", pillText:V.blue, disc:"#ffffff" },
+    blue:{ bg:["#2079f3", "#0f55c9"], text:"#ffffff", sub:"#dbe9ff", strong:"#ffffff", accent:V.yellow, number:"#ffffff", ring:"rgba(255,255,255,.09)", spark:V.yellow, pill:"rgba(255,255,255,.16)", pillText:"#ffffff", disc:"rgba(255,255,255,.16)" },
+    navy:{ bg:["#18345f", "#0c1e3a"], text:"#ffffff", sub:"#b9c8dd", strong:V.yellow, accent:V.yellow, number:V.yellow, ring:"rgba(255,255,255,.06)", spark:V.yellow, pill:"rgba(255,255,255,.12)", pillText:"#ffffff", disc:"rgba(255,255,255,.1)" },
+    sun:{ bg:["#fff0bf", "#ffd96b"], text:V.ink, sub:"#5f5633", strong:V.ink, accent:V.blue, number:V.ink, ring:"rgba(20,44,80,.07)", spark:"#ffffff", pill:"#ffffff", pillText:V.blue, disc:"#ffffff" }
+  };
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath(); ctx.moveTo(x + rad, y); ctx.arcTo(x + w, y, x + w, y + h, rad); ctx.arcTo(x + w, y + h, x, y + h, rad); ctx.arcTo(x, y + h, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath();
+  }
+  // Kartu dengan bayangan lembut, seperti kartu di aplikasi.
+  function card(ctx, x, y, w, h, r, fill, shadow = "rgba(20,44,80,.16)") {
+    ctx.save(); ctx.shadowColor = shadow; ctx.shadowBlur = 44; ctx.shadowOffsetY = 18; roundRect(ctx, x, y, w, h, r); ctx.fillStyle = fill; ctx.fill(); ctx.restore();
+  }
+  function fitSize(ctx, text, weight, maxWidth, size, min) {
+    let s = size;
+    for (; s > min; s -= 2) { ctx.font = font(weight, s); if (ctx.measureText(text).width <= maxWidth) break; }
+    ctx.font = font(weight, s); return s;
+  }
+  // Huruf kapital berjarak, untuk label kecil.
+  function spaced(ctx, text, x, y, size, color, spacing = 3.2, weight = 700, align = "left") {
+    ctx.font = font(weight, size); ctx.fillStyle = color; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    const chars = [...text.toUpperCase()]; const total = chars.reduce((sum, ch) => sum + ctx.measureText(ch).width + spacing, -spacing);
+    let cx = align === "right" ? x - total : align === "center" ? x - total / 2 : x;
+    chars.forEach((ch) => { ctx.fillText(ch, cx, y); cx += ctx.measureText(ch).width + spacing; });
+    return total;
+  }
+  // Teks dengan bagian tebal di antara *bintang*; dibungkus per kata. Mengembalikan y setelah baris terakhir.
+  function richText(ctx, text, x, y, maxWidth, size, color, strong, lineHeight = 1.42, align = "left") {
+    const tokens = [];
+    String(text).split(/(\*[^*]+\*)/).filter(Boolean).forEach((part) => {
+      const bold = part.startsWith("*") && part.endsWith("*");
+      (bold ? part.slice(1, -1) : part).split(/(\s+)/).filter(Boolean).forEach((word) => tokens.push({ word, bold, space:/^\s+$/.test(word) }));
+    });
+    const fontOf = (t) => font(t.bold ? 700 : 500, size);
+    const lines = [[]]; let width = 0;
+    tokens.forEach((t) => {
+      ctx.font = fontOf(t); const w = ctx.measureText(t.space ? " " : t.word).width;
+      if (!t.space && width + w > maxWidth && lines[lines.length - 1].length) { lines.push([]); width = 0; }
+      if (t.space && !lines[lines.length - 1].length) return;
+      lines[lines.length - 1].push({ ...t, w }); width += w;
+    });
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    lines.forEach((line, i) => {
+      while (line.length && line[line.length - 1].space) line.pop();
+      const total = line.reduce((sum, t) => sum + t.w, 0);
+      let cx = align === "center" ? x + (maxWidth - total) / 2 : x;
+      line.forEach((t) => { ctx.font = fontOf(t); ctx.fillStyle = t.bold ? strong : color; if (!t.space) ctx.fillText(t.word, cx, y + i * size * lineHeight); cx += t.w; });
+    });
+    return y + lines.length * size * lineHeight;
+  }
+  // Bintang empat sudut, seperti kilau di halaman Vocabite.
+  function spark(ctx, x, y, r, color) {
+    ctx.beginPath(); ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+  }
+  function appIcon(ctx, img, cx, cy, size, rotate = 0) {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate((rotate * Math.PI) / 180);
+    card(ctx, -size / 2, -size / 2, size, size, size * 0.23, "#faf6ee", "rgba(20,44,80,.26)");
+    if (img) { ctx.save(); roundRect(ctx, -size / 2, -size / 2, size, size, size * 0.23); ctx.clip(); ctx.drawImage(img, -size / 2, -size / 2, size, size); ctx.restore(); }
+    ctx.restore();
+  }
+  function mascot(ctx, img, cx, bottom, height) {
+    if (!img) return;
+    const w = (img.naturalWidth / img.naturalHeight) * height;
+    ctx.drawImage(img, cx - w / 2, bottom - height, w, height);
+  }
+  // Maskot di atas lingkaran lembut.
+  function stage(ctx, img, cx, cy, r, theme) {
+    ctx.save(); ctx.shadowColor = "rgba(20,44,80,.14)"; ctx.shadowBlur = 50; ctx.shadowOffsetY = 20; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = theme.disc; ctx.fill(); ctx.restore();
+    mascot(ctx, img, cx, cy + r * 0.88, r * 1.82);
+    spark(ctx, cx + r * 0.96, cy - r * 0.82, 30, theme.spark); spark(ctx, cx - r * 1.04, cy + r * 0.28, 18, theme.spark);
+  }
+  // Kartu kata kecil: label, kata, keterangan.
+  function wordCard(ctx, x, y, w, o) {
+    const h = o.h || 190; const dark = !!o.dark;
+    ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate(((o.rotate || 0) * Math.PI) / 180);
+    card(ctx, -w / 2, -h / 2, w, h, 30, dark ? V.navy : "#ffffff", "rgba(20,44,80,.22)");
+    const left = -w / 2 + 32;
+    if (dark) {
+      spark(ctx, left + 12, -h / 2 + 50, 13, V.yellow);
+      ctx.font = font(600, 24); ctx.fillStyle = V.yellow; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillText(o.label, left + 34, -h / 2 + 59);
+      richText(ctx, o.caption, left, -h / 2 + 108, w - 64, 27, "#ffffff", "#ffffff", 1.4);
+    } else {
+      spaced(ctx, o.label, left, -h / 2 + 52, 19, V.muted, 2.6, 600);
+      fitSize(ctx, o.word, 800, w - 64, o.wordSize || 54, 30); ctx.fillStyle = V.ink; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillText(o.word, left, -h / 2 + 116);
+      ctx.font = font(500, 25); ctx.fillStyle = V.muted; ctx.fillText(o.caption, left, -h / 2 + 158);
+    }
+    ctx.restore();
+  }
+
+  // Bingkai tiap slide: latar bergradasi dengan cincin, logo, label Wrapped, alamat, dan nomor halaman.
+  function frame(ctx, H, theme, page, pages, ringX = 0.82, ringY = 0.74) {
+    const g = ctx.createLinearGradient(0, 0, W * 0.5, H); g.addColorStop(0, theme.bg[0]); g.addColorStop(1, theme.bg[1]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.lineWidth = 3; ctx.strokeStyle = theme.ring;
+    for (let r = 170; r < 1500; r += 150) { ctx.beginPath(); ctx.arc(W * ringX, H * ringY, r, 0, Math.PI * 2); ctx.stroke(); }
+    // Story: bagian atas dan bawah tertutup tombol Instagram, jadi logo dan alamat digeser ke dalam.
+    const tall = H > 1500, hy = tall ? 236 : 72, fy = tall ? H - 236 : H - 70;
+    appIcon(ctx, images.mark, 72 + 40, hy + 40, 80);
+    ctx.font = font(700, 42); ctx.fillStyle = theme.text; ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.fillText("Vocabite", 72 + 100, hy + 43);
+    const label = `${YEAR} WRAPPED`; ctx.font = font(700, 24);
+    const lw = [...label].reduce((sum, ch) => sum + ctx.measureText(ch).width + 3, -3) + 52;
+    roundRect(ctx, W - 72 - lw, hy + 12, lw, 56, 28); ctx.fillStyle = theme.pill; ctx.fill();
+    spaced(ctx, label, W - 72 - lw + 26, hy + 49, 24, theme.pillText, 3, 700);
+    ctx.font = font(500, 28); ctx.fillStyle = theme.sub; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillText("vocabite.jeyasclub.com", 72, fy);
+    ctx.textAlign = "right"; ctx.font = font(600, 28); ctx.fillText(`${String(page).padStart(2, "0")} / ${String(pages).padStart(2, "0")}`, W - 72, fy);
+    return { x:72, w:W - 144, top:hy + 138, bottom:fy - 80, tall };
+  }
+  // Pola umum: label kecil, angka raksasa, satuan, beberapa baris cerita, dan hiasan di pojok bawah.
+  function numberSlide(ctx, H, o) {
+    const theme = THEMES[o.theme]; const f = frame(ctx, H, theme, o.page, o.pages);
+    let y = f.top + (f.tall ? 76 : 86);
+    spaced(ctx, o.eyebrow, f.x, y, 28, theme.accent);
+    const size = fitSize(ctx, o.number, 800, f.w, f.tall ? 320 : 300, 110);
+    y += 44 + size * 0.78;
+    ctx.fillStyle = theme.number; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillText(o.number, f.x - size * 0.035, y);
+    y += 98;
+    fitSize(ctx, o.unit, 700, f.w, 78, 44); ctx.fillStyle = theme.accent; ctx.fillText(o.unit, f.x, y);
+    y += 84;
+    const textWidth = f.tall ? f.w : f.w - 360;
+    (o.lines || []).filter(Boolean).forEach((line) => { y = richText(ctx, line, f.x, y, textWidth, 38, theme.sub, theme.strong) + 16; });
+    // Story: hiasan ditaruh di tengah ruang kosong di bawah teks. Feed: di pojok kanan bawah.
+    const room = f.bottom - y; f.art = f.tall ? { r:Math.max(120, Math.min(236, (room - 70) / 2)), cx:f.x + f.w - 300, cy:y + room / 2 + 6 } : { r:164, cx:f.x + f.w - 170, cy:f.bottom - 174 };
+    if (o.art) o.art(ctx, f, theme); else stage(ctx, o.img, f.art.cx, f.art.cy, f.art.r, theme);
+  }
+
+  const SLIDES = [
+    { key:"cover", name:"Cover", draw(ctx, H, st, p) {
+      const theme = THEMES.ice; const f = frame(ctx, H, theme, p.page, p.pages, 0.74, 0.7);
+      let y = f.top + (f.tall ? 60 : 70);
+      spaced(ctx, "Personal vocabulary pocket by Jeya's Club", f.x, y, 25, V.blue, 2.6);
+      const yearSize = f.tall ? 320 : 300, wordSize = f.tall ? 180 : 168;
+      y += 30 + yearSize * 0.78; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+      ctx.font = font(800, yearSize); ctx.fillStyle = V.blue; ctx.fillText(String(YEAR), f.x - 12, y);
+      y += wordSize * 0.98; ctx.font = font(800, wordSize); ctx.fillStyle = V.ink; ctx.fillText("Wrapped", f.x - 6, y);
+      y = richText(ctx, "Tahun pertama Vocabite, dari kata pertama sampai hari ini.", f.x, y + 86, 520, 38, V.muted, V.ink);
+      const size = f.tall ? 390 : 300; const cx = f.x + f.w - size / 2 - (f.tall ? 50 : 14), cy = f.bottom - size / 2 - (f.tall ? 150 : 24);
+      appIcon(ctx, images.mark, cx, cy, size, 6);
+      spark(ctx, cx - size * 0.3, cy - size * 0.72, 34, V.gold); spark(ctx, cx + size * 0.52, cy - size * 0.66, 18, V.gold);
+      wordCard(ctx, cx - size * 0.5 - (f.tall ? 330 : 300), cy - (f.tall ? 40 : 20), 330, { label:"Your next word", word:"wrapped", caption:"rekap setahun", rotate:-5, h:186 });
+      if (f.tall) wordCard(ctx, cx - 100, cy + size * 0.5 - 20, 340, { dark:true, label:"Satu kata, setiap hari", caption:"Kantongin dulu biar ga lupa.", rotate:4, h:170 });
+    } },
+    { key:"learners", name:"Learner", draw(ctx, H, st, p) {
+      numberSlide(ctx, H, { theme:"blue", ...p, eyebrow:"Sejak rilis 7 September 2026", number:fmt(st.learners), unit:"learner", img:images.kids,
+        lines:[ "bikin akun Vocabite dalam *kurang dari 4 bulan*.", `Paling ramai *${st.busiestDay}*: *${fmt(st.busiestDayLearners)} learner* gabung dalam sehari.` ] });
+    } },
+    { key:"words", name:"Kata tersimpan", draw(ctx, H, st, p) {
+      numberSlide(ctx, H, { theme:"ice", ...p, eyebrow:"Kata yang masuk Pocket", number:fmt(st.words), unit:"kata dikantongin",
+        lines:[ `oleh *${fmt(st.savers)} learner* ke Pocket masing-masing.`, `Isinya *${fmt(st.distinctWords)} kata berbeda*. Pocket paling tebal: *${fmt(st.biggestPocket)} kata*.` ],
+        art(c, f) {
+          const size = f.tall ? Math.min(380, f.art.r * 1.7) : 250; const cx = f.tall ? f.art.cx + 40 : f.x + f.w - size / 2 - 26, cy = f.tall ? f.art.cy : f.bottom - size / 2 - 26;
+          appIcon(c, images.mark, cx, cy, size, 5); spark(c, cx - size * 0.66, cy - size * 0.36, 30, V.gold); spark(c, cx + size * 0.5, cy - size * 0.64, 18, V.gold);
+          if (f.tall) wordCard(c, f.x + 10, cy - 70, 350, { label:"Kantongin dulu", word:"biar ga lupa", caption:"simpan, pahami, latih", rotate:-4, h:186, wordSize:46 });
+        } });
+    } },
+    { key:"topword", name:"Kata nomor satu", skip:(st) => !st.topWord, draw(ctx, H, st, p) {
+      const theme = THEMES.navy; const f = frame(ctx, H, theme, p.page, p.pages, 0.2, 0.86);
+      let y = f.top + (f.tall ? 60 : 76);
+      spaced(ctx, "Kata paling banyak dikantongin", f.x, y, 28, theme.accent);
+      y += 56; const ch = f.tall ? 520 : 560;
+      ctx.save(); ctx.translate(f.x + f.w / 2, y + ch / 2); ctx.rotate((-1.6 * Math.PI) / 180);
+      card(ctx, -f.w / 2, -ch / 2, f.w, ch, 44, "#ffffff", "rgba(0,0,0,.34)");
+      const left = -f.w / 2 + 60;
+      spaced(ctx, `Nomor 1 di ${YEAR}`, left, -ch / 2 + 92, 26, V.blue, 3, 700);
+      const ws = fitSize(ctx, st.topWord, 800, f.w - 120, f.tall ? 190 : 206, 70); ctx.fillStyle = V.ink; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillText(st.topWord, left - ws * 0.03, -ch / 2 + 92 + 40 + ws * 0.86);
+      richText(ctx, `ada di Pocket *${fmt(st.topWordSavers)} learner*.`, left, ch / 2 - 64, f.w - 120, 40, V.muted, V.ink);
+      spark(ctx, f.w / 2 - 84, -ch / 2 + 84, 34, V.gold);
+      ctx.restore();
+      y += ch + (f.tall ? 110 : 84);
+      if (st.runners.length) {
+        ctx.font = font(600, 36); ctx.fillStyle = theme.sub; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillText("Disusul oleh", f.x, y);
+        y += 36; let x = f.x; const short = st.runners.map((word) => (word.length > 16 ? word.slice(0, 15) + "…" : word));
+        // Chip dikecilkan seutuhnya sampai semua muat satu baris; kalau tetap tidak muat, turun ke baris berikutnya.
+        const widthAt = (size) => { ctx.font = font(700, size); const k = size / 40; return short.reduce((sum, text) => sum + ctx.measureText(text).width + 128 * k + 20, -20); };
+        const chip = [40, 38, 36, 34, 32, 30, 28].find((size) => widthAt(size) <= f.w) || 28; const k = chip / 40, ph = 84 * k;
+        short.forEach((text, i) => {
+          ctx.font = font(700, chip); const pw = ctx.measureText(text).width + 128 * k;
+          if (x + pw > f.x + f.w && x > f.x) { x = f.x; y += ph + 22; }
+          roundRect(ctx, x, y, pw, ph, ph / 2); ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fill();
+          ctx.beginPath(); ctx.arc(x + 44 * k, y + ph / 2, 28 * k, 0, Math.PI * 2); ctx.fillStyle = V.yellow; ctx.fill();
+          ctx.font = font(800, 30 * k); ctx.fillStyle = V.navy; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(i + 2), x + 44 * k, y + ph / 2 + 2);
+          ctx.font = font(700, chip); ctx.fillStyle = "#ffffff"; ctx.textAlign = "left"; ctx.fillText(text, x + 90 * k, y + ph / 2 + 3);
+          x += pw + 20;
+        });
+      }
+      if (f.tall) { const r = Math.max(110, Math.min(170, (f.bottom - y - 84 - 60) / 2)); stage(ctx, images.cari, f.x + f.w - r - 40, f.bottom - r - 10, r, theme); }
+    } },
+    { key:"reviews", name:"Review", draw(ctx, H, st, p) {
+      numberSlide(ctx, H, { theme:"sun", ...p, eyebrow:"Latihan dari Pocket", number:fmt(st.reviews), unit:"kali review", img:images.master,
+        lines:[ st.rememberedPct > 0 ? `*${st.rememberedPct}%* di antaranya berhasil diingat.` : "", `*${fmt(st.reviewers)} learner* sudah latihan dari Pocket-nya.` ] });
+    } },
+    { key:"oxford", name:"Oxford", draw(ctx, H, st, p) {
+      numberSlide(ctx, H, { theme:"ice", ...p, eyebrow:"Di Oxford 3000 & Oxford 5000", number:fmt(st.oxfordKnown), unit:"kata ditandai Known", img:images.book,
+        lines:[ `oleh *${fmt(st.oxfordLearners)} learner* yang ngecek kosakatanya.`, st.oxfordAverage > 0 ? `Rata-rata *${fmt(st.oxfordAverage)} kata* per learner.` : "" ] });
+    } },
+    { key:"month", name:"Bulan teramai", draw(ctx, H, st, p) {
+      const theme = THEMES.blue; const f = frame(ctx, H, theme, p.page, p.pages, 0.86, 0.3);
+      const best = st.months[st.busiest];
+      let y = f.top + (f.tall ? 60 : 76);
+      spaced(ctx, "Bulan paling ramai", f.x, y, 28, theme.accent);
+      const s = fitSize(ctx, best.name, 800, f.w, 190, 110); y += 40 + s * 0.8;
+      ctx.fillStyle = "#ffffff"; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillText(best.name, f.x - s * 0.03, y);
+      y = richText(ctx, `*${fmt(best.joined)} learner baru* gabung dan *${fmt(best.words)} kata* masuk Pocket.`, f.x, y + 84, f.w - 40, 38, theme.sub, "#ffffff");
+      const chartBottom = f.bottom - 70, chartTop = y + (f.tall ? 90 : 50), gap = 34, bw = (f.w - gap * 3) / 4, max = Math.max(1, ...st.months.map((m) => m.joined));
+      st.months.forEach((m, i) => {
+        const h = Math.max(18, (chartBottom - chartTop - 60) * (m.joined / max)); const x = f.x + i * (bw + gap);
+        roundRect(ctx, x, chartBottom - h, bw, h, 22); ctx.fillStyle = i === st.busiest ? V.yellow : "rgba(255,255,255,.26)"; ctx.fill();
+        ctx.font = font(700, 34); ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillText(fmt(m.joined), x + bw / 2, chartBottom - h - 18);
+        ctx.font = font(600, 32); ctx.fillStyle = theme.sub; ctx.fillText(m.short, x + bw / 2, chartBottom + 50);
+      });
+      ctx.textAlign = "left";
+    } },
+    { key:"together", name:"Bareng-bareng", draw(ctx, H, st, p) {
+      const theme = THEMES.sun; const f = frame(ctx, H, theme, p.page, p.pages, 0.84, 0.2);
+      let y = f.top + (f.tall ? 60 : 76);
+      spaced(ctx, "Belajarnya bareng-bareng", f.x, y, 28, theme.accent);
+      ctx.font = font(800, 104); ctx.fillStyle = theme.text; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillText("Nggak sendirian.", f.x - 4, y + 132);
+      y += f.tall ? 216 : 196;
+      const tiles = [[st.friendships, "pertemanan terjalin"], [st.classMembers, "anggota Classroom"], [st.submissions, "assignment dikumpulkan"], [st.longestStreak, "hari, streak terpanjang"]].filter((row) => row[0] > 0);
+      const gap = 28, tw = (f.w - gap) / 2, rows = Math.ceil(tiles.length / 2), th = Math.min(f.tall ? 290 : 300, (f.bottom - 20 - y - gap * (rows - 1)) / Math.max(1, rows));
+      tiles.forEach(([value, label], i) => {
+        const x = f.x + (i % 2) * (tw + gap), ty = y + Math.floor(i / 2) * (th + gap);
+        card(ctx, x, ty, tw, th, 36, "#ffffff", "rgba(95,86,51,.2)");
+        fitSize(ctx, fmt(value), 800, tw - 72, 112, 60); ctx.fillStyle = V.blue; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillText(fmt(value), x + 36, ty + th * 0.52);
+        richText(ctx, label, x + 38, ty + th * 0.52 + 58, tw - 76, 32, V.muted, V.ink, 1.3);
+      });
+      if (f.tall) { const end = y + rows * th + (rows - 1) * gap; const r = Math.min(150, (f.bottom - end - 50) / 2); if (r >= 90) stage(ctx, images.king, f.x + f.w / 2, f.bottom - r - 6, r, theme); }
+    } },
+    { key:"world", name:"Negara", skip:(st) => !(st.countries > 1), draw(ctx, H, st, p) {
+      numberSlide(ctx, H, { theme:"ice", ...p, eyebrow:"Learner Vocabite terdeteksi dari", number:fmt(st.countries), unit:"negara",
+        lines:[ "Paling banyak dari *Indonesia*, disusul *Malaysia*, *Jepang*, *Mesir*, dan *Singapura*." ],
+        art(c, f, theme) {
+          const r = f.art.r, cx = f.art.cx, cy = f.art.cy;
+          c.save(); c.shadowColor = "rgba(20,44,80,.16)"; c.shadowBlur = 50; c.shadowOffsetY = 20; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fillStyle = V.blue; c.fill(); c.restore();
+          c.save(); c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip(); c.lineWidth = 5; c.strokeStyle = "rgba(255,255,255,.55)";
+          [0.36, 0.74].forEach((k) => { c.beginPath(); c.ellipse(cx, cy, r * k, r, 0, 0, Math.PI * 2); c.stroke(); });
+          [-0.5, 0, 0.5].forEach((k) => { c.beginPath(); c.moveTo(cx - r, cy + r * k); c.quadraticCurveTo(cx, cy + r * k * 1.5, cx + r, cy + r * k); c.stroke(); });
+          c.beginPath(); c.moveTo(cx, cy - r); c.lineTo(cx, cy + r); c.stroke(); c.restore();
+          spark(c, cx + r * 0.9, cy - r * 0.86, 32, V.gold); spark(c, cx - r * 1.06, cy + r * 0.3, 18, V.gold);
+        } });
+    } },
+    { key:"closing", name:"Penutup", draw(ctx, H, st, p) {
+      const theme = THEMES.navy; const f = frame(ctx, H, theme, p.page, p.pages, 0.84, 0.82);
+      let y = f.top + (f.tall ? 50 : 66);
+      ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.font = font(800, 128); ctx.fillStyle = "#ffffff"; ctx.fillText("Thank you,", f.x - 6, y + 96);
+      ctx.fillStyle = V.yellow; ctx.fillText(`${YEAR}!`, f.x - 6, y + 232);
+      y += f.tall ? 316 : 276;
+      const cells = [[fmt(st.learners), "learner"], [fmt(st.words), "kata dikantongin"], [fmt(st.reviews), "kali review"], [fmt(st.countries), "negara"]];
+      const gap = 26, cw = (f.w - gap) / 2, ch = f.tall ? 200 : 158;
+      cells.forEach(([value, label], i) => {
+        const x = f.x + (i % 2) * (cw + gap), cy = y + Math.floor(i / 2) * (ch + gap);
+        roundRect(ctx, x, cy, cw, ch, 30); ctx.fillStyle = "rgba(255,255,255,.1)"; ctx.fill();
+        fitSize(ctx, value, 800, cw - 64, f.tall ? 96 : 78, 44); ctx.fillStyle = "#ffffff"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillText(value, x + 32, cy + ch * 0.55);
+        ctx.font = font(500, 30); ctx.fillStyle = theme.sub; ctx.fillText(label, x + 32, cy + ch * 0.55 + 46);
+      });
+      y += 2 * (ch + gap) + (f.tall ? 90 : 62);
+      ctx.font = font(600, 52, true); ctx.fillStyle = "#ffffff"; ctx.textAlign = "left"; ctx.fillText(`See you in ${YEAR + 1}.`, f.x, y);
+      const play = [st.rating ? `★ ${st.rating} di Google Play` : "", st.downloads ? `${st.downloads} download` : ""].filter(Boolean).join("  ·  ");
+      if (play) { ctx.font = font(600, 30); ctx.fillStyle = V.yellow; ctx.fillText(play, f.x, y + 58); }
+      const r = f.tall ? 140 : 100;
+      stage(ctx, images.ok, f.x + f.w - r - (f.tall ? 30 : 4), f.bottom - r - (f.tall ? 0 : -22), r, theme);
+    } }
+  ];
+
+  // ===== Tampilan =====
+  function loadImage(src) { return new Promise((resolve) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = () => resolve(null); img.src = src; }); }
+  async function loadAssets() {
+    const files = { mark:"/assets/wrapped/vocabite-mark.jpg", kids:"/assets/wrapped/kids.webp", master:"/assets/wrapped/master.webp", book:"/assets/optimized/book-445.webp", cari:"/assets/wrapped/cari.webp", king:"/assets/wrapped/king.webp", ok:"/assets/wrapped/ok.webp" };
+    const keys = Object.keys(files);
+    const [loaded] = await Promise.all([
+      Promise.all(keys.map((key) => loadImage(files[key]))),
+      document.fonts && document.fonts.load ? Promise.all(["800 100px Poppins", "700 40px Poppins", "600 40px Poppins", "500 40px Poppins", "italic 600 40px Poppins"].map((f) => document.fonts.load(f).catch(() => {}))) : null
+    ]);
+    images = {}; keys.forEach((key, i) => { images[key] = loaded[i]; });
+  }
+
+  function activeSlides() { return stats ? SLIDES.filter((slide) => !(slide.skip && slide.skip(stats))) : []; }
+  function numbering(list) { const on = list.filter((slide) => !settings.off[slide.key]); return new Map(list.map((slide) => [slide.key, { page:Math.max(1, on.indexOf(slide) + 1), pages:Math.max(1, on.length) }])); }
+  function fileName(slide, page) { return `vocabite-wrapped-${YEAR}-${String(page).padStart(2, "0")}-${slide.key}-${settings.format}.png`; }
+
+  function renderSlides() {
+    const list = activeSlides(); const H = heightOf(settings.format); const pages = numbering(list);
+    els.slides.innerHTML = list.map((slide, i) => `
+      <article class="slide-card${settings.off[slide.key] ? " off" : ""}" data-key="${slide.key}">
+        <canvas width="${W}" height="${H}" aria-label="Slide ${i + 1}: ${escapeHTML(slide.name)}"></canvas>
+        <div class="slide-meta">
+          <label><input type="checkbox" data-include="${slide.key}" ${settings.off[slide.key] ? "" : "checked"}> ${i + 1}. ${escapeHTML(slide.name)}</label>
+          <button class="btn small" type="button" data-download="${slide.key}">Download</button>
+        </div>
+      </article>`).join("");
+    list.forEach((slide) => {
+      const canvas = els.slides.querySelector(`[data-key="${slide.key}"] canvas`); const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, W, H); slide.draw(ctx, H, stats, pages.get(slide.key));
+    });
+  }
+  function shown(field, value) { return field.type === "text" ? String(value) : fmt(value); }
+  function renderFacts() {
+    els.factsBody.innerHTML = FIELDS.map((field) => field.group
+      ? `<tr class="group"><th scope="colgroup" colspan="3">${escapeHTML(field.group)}</th></tr>`
+      : `<tr><th scope="row"><label for="f-${field.key}">${escapeHTML(field.label)}</label></th>
+          <td class="val"><input type="text" id="f-${field.key}" data-field="${field.key}" value="${escapeHTML(shown(field, stats[field.key]))}"${field.type === "text" ? "" : ' inputmode="numeric"'} autocomplete="off" class="${stats.changed.includes(field.key) ? "changed" : ""}"></td>
+          <td class="how">${escapeHTML(field.how)}${stats.changed.includes(field.key) ? ` Angka asli: ${escapeHTML(shown(field, field.value))}.` : ""}</td></tr>`).join("");
+    els.factsNote.textContent = `Angka per ${SNAPSHOT_LABEL}, dihitung dari database Vocabite (hitungan saja, tanpa nama atau data perorangan). Semua bisa kamu ganti di sini; perubahan tersimpan di browser ini dan slide langsung ikut berubah.`;
+    els.reset.classList.toggle("hidden", !stats.changed.length);
+  }
+  function renderAll() {
+    stats = computeStats();
+    document.querySelectorAll("[data-format]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.format === settings.format)));
+    renderSlides(); renderFacts();
+    els.status.textContent = `Angka per ${SNAPSHOT_LABEL}${stats.changed.length ? `, ${fmt(stats.changed.length)} di antaranya sudah kamu ganti` : ""}. Centang slide yang mau diunduh, lalu klik Download semua.`;
+  }
+
+  function downloadCanvas(canvas, name) {
+    return new Promise((resolve) => canvas.toBlob((blob) => {
+      if (!blob) return resolve(false);
+      const url = URL.createObjectURL(blob); const a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000); resolve(true);
+    }, "image/png"));
+  }
+  async function downloadAll() {
+    const list = activeSlides(); const pages = numbering(list); els.downloadAll.disabled = true;
+    for (let i = 0; i < list.length; i++) {
+      if (settings.off[list[i].key]) continue;
+      await downloadCanvas(els.slides.querySelector(`[data-key="${list[i].key}"] canvas`), fileName(list[i], pages.get(list[i].key).page));
+      await new Promise((resolve) => setTimeout(resolve, 350));
+    }
+    els.downloadAll.disabled = false;
+  }
+
+  els.slides.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-download]"); if (!button) return;
+    const list = activeSlides(); const index = list.findIndex((slide) => slide.key === button.dataset.download);
+    if (index >= 0) downloadCanvas(els.slides.querySelector(`[data-key="${list[index].key}"] canvas`), fileName(list[index], numbering(list).get(list[index].key).page));
+  });
+  els.slides.addEventListener("change", (event) => {
+    const input = event.target.closest("[data-include]"); if (!input) return;
+    if (input.checked) delete settings.off[input.dataset.include]; else settings.off[input.dataset.include] = true;
+    saveSettings(); renderSlides();
+  });
+  els.factsBody.addEventListener("change", (event) => {
+    const input = event.target.closest("[data-field]"); if (!input) return;
+    const field = FIELD.get(input.dataset.field); const value = parseValue(field, input.value);
+    // Kosong atau tidak wajar: kembali ke angka asli.
+    if (value == null || value === field.value) delete settings.values[field.key]; else settings.values[field.key] = value;
+    saveSettings(); renderAll();
+    const again = document.getElementById(`f-${field.key}`); if (again) again.focus();
+  });
+  els.reset.addEventListener("click", () => { settings.values = {}; saveSettings(); renderAll(); });
+  document.querySelectorAll("[data-format]").forEach((button) => button.addEventListener("click", () => { settings.format = button.dataset.format; saveSettings(); renderAll(); }));
+  els.downloadAll.addEventListener("click", downloadAll);
+
+  async function showDashboard() {
+    els.loginScreen.classList.add("hidden"); els.dashboard.classList.add("open"); els.logout.classList.remove("hidden");
+    if (!images) await loadAssets();
+    renderAll();
+  }
+  async function init() {
+    if (!supabaseClient) { showLogin("Supabase belum bisa dimuat. Coba refresh halaman."); return; }
+    const { data } = await supabaseClient.auth.getSession();
+    currentSession = data.session;
+    if (isAdmin()) showDashboard(); else showLogin();
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      const previousUserId = currentSession && currentSession.user ? currentSession.user.id : "";
+      currentSession = session;
+      if (!session || !isAdmin()) { showLogin(); return; }
+      if (event === "SIGNED_IN" && session.user.id !== previousUserId) showDashboard();
+    });
+  }
+  els.loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = els.email.value.trim().toLowerCase();
+    if (!adminEmails.has(email)) { setAuthMessage("Akun ini tidak punya akses admin.", "bad"); return; }
+    els.loginButton.disabled = true; els.loginButton.textContent = "Login...";
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: els.password.value });
+    els.loginButton.disabled = false; els.loginButton.textContent = "Login";
+    if (error) { setAuthMessage("Login gagal. Cek email dan password.", "bad"); return; }
+    currentSession = data.session; els.password.value = "";
+    if (isAdmin()) showDashboard();
+  });
+  els.logout.addEventListener("click", async () => { await supabaseClient.auth.signOut(); currentSession = null; showLogin(); });
+  init();
+</script>
+</body>
+</html>
