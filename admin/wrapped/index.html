@@ -70,7 +70,10 @@
   .rate-row { display:grid; grid-template-columns:minmax(0, 1fr) 104px; align-items:center; gap:10px; }
   .rate-row span { font-size:13px; font-weight:800; overflow-wrap:anywhere; }
   .rate-row small { display:block; color:var(--muted); font-size:11.5px; font-weight:600; }
-  .rate-row input { min-height:40px; padding:7px 10px; text-align:right; }
+  .rate-row input[type="number"] { min-height:40px; padding:7px 10px; text-align:right; }
+  .rate-name { display:flex; grid-template-columns:none; align-items:flex-start; gap:9px; cursor:pointer; min-width:0; }
+  .rate-name input { width:18px; height:18px; margin-top:1px; flex:0 0 auto; accent-color:var(--blue); }
+  .rate-row.skipped span, .rate-row.skipped input[type="number"] { opacity:.45; }
   .opts { display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:16px; }
   .opts label { display:inline-flex; grid-template-columns:none; align-items:center; gap:8px; cursor:pointer; }
   .opts input { width:18px; height:18px; accent-color:var(--blue); }
@@ -130,7 +133,7 @@
       <div>
         <p class="eyebrow">Admin Only</p>
         <h1>Wrapped</h1>
-        <p class="muted">Login memakai akun admin Jeya's Club. Angka Wrapped dihitung dari data kelas yang sama dengan halaman Overview.</p>
+        <p class="muted">Wrapped khusus kursus privat. Login memakai akun admin Jeya's Club; angkanya dihitung dari data kelas yang sama dengan halaman Overview.</p>
       </div>
       <form class="form" id="loginForm">
         <label>Email<input id="emailInput" type="email" autocomplete="email" required placeholder="jihamalia@gmail.com"></label>
@@ -144,7 +147,7 @@
   <main class="shell dashboard" id="dashboard">
     <div class="hero-row">
       <div>
-        <p class="eyebrow">Company Wrapped</p>
+        <p class="eyebrow">Wrapped Kursus Privat</p>
         <h1>Jeya's Club <span id="yearTitle">2026</span> Wrapped</h1>
         <p class="muted" id="statusLabel">Memuat data kelas...</p>
       </div>
@@ -161,7 +164,7 @@
     <section class="slides" id="slides" aria-label="Slide Wrapped"></section>
 
     <section class="panel" id="settingsPanel">
-      <div class="panel-head"><h2>Atur hitungan</h2><p class="muted" id="rateNote">Total menit = sesi terealisasi × menit per sesi tiap program.</p></div>
+      <div class="panel-head"><h2>Program & menit per sesi</h2><p class="muted" id="rateNote">Total menit = sesi terealisasi × menit per sesi tiap program.</p></div>
       <div class="panel-body">
         <div class="rate-grid" id="rateGrid"></div>
         <div class="opts">
@@ -235,8 +238,8 @@
 
   // ===== Pengaturan (tersimpan di browser ini) =====
   function loadSettings() {
-    try { const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); return { minutes: s.minutes || {}, showTutorName: s.showTutorName !== false, off: s.off || {}, format: s.format === "story" ? "story" : "feed", progress: s.progress || {}, programMap: s.programMap || {} }; }
-    catch { return { minutes:{}, showTutorName:true, off:{}, format:"feed", progress:{}, programMap:{} }; }
+    try { const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); return { minutes: s.minutes || {}, showTutorName: s.showTutorName !== false, off: s.off || {}, format: s.format === "story" ? "story" : "feed", progress: s.progress || {}, programMap: s.programMap || {}, skip: s.skip || {} }; }
+    catch { return { minutes:{}, showTutorName:true, off:{}, format:"feed", progress:{}, programMap:{}, skip:{} }; }
   }
   function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} }
   let settings = loadSettings();
@@ -267,12 +270,8 @@
       const chunk = ids.slice(i, i + 150);
       trackers.push(...await fetchAll(() => supabaseClient.from("class_tracker").select("*").in("booking_id", chunk).order("id", { ascending:true })));
     }
-    const [zoom, memberCount, productSales] = await Promise.all([
-      soft(fetchAll(() => supabaseClient.from("class_zoom_bookings").select("booking_date,start_time,end_time").gte("booking_date", start).lt("booking_date", end).order("booking_date", { ascending:true }).order("id", { ascending:true }))),
-      soft(supabaseClient.rpc("get_jeyasclub_member_count")),
-      soft(supabaseClient.rpc("get_mayar_product_sale_counts", { p_start_date:start, p_end_date:end }))
-    ]);
-    return { bookings, trackers, zoom: zoom || [], memberCount: memberCount == null ? null : Number(memberCount), productSales: Array.isArray(productSales) ? productSales : null };
+    const zoom = await soft(fetchAll(() => supabaseClient.from("class_zoom_bookings").select("booking_date,start_time,end_time").gte("booking_date", start).lt("booking_date", end).order("booking_date", { ascending:true }).order("id", { ascending:true })));
+    return { bookings, trackers, zoom: zoom || [] };
   }
 
   // ===== Hitung =====
@@ -468,7 +467,10 @@
 
   function computeStats(data) {
     const merged = mergeExtra(buildClasses(data.bookings, data.trackers));
-    const classes = merged.classes; const tutorMerges = unifyNames(classes);
+    const tutorMerges = unifyNames(merged.classes);
+    // Program yang centangnya dilepas (misalnya program yang bukan kursus privat) tidak ikut dihitung.
+    const everyProgram = new Map(); merged.classes.forEach((c) => { const p = everyProgram.get(c.program) || { name:c.program, classes:0, booked:0, realized:0 }; p.classes += 1; p.booked += c.total; p.realized += c.realized; everyProgram.set(c.program, p); });
+    const classes = merged.classes.filter((c) => !settings.skip[c.program]);
     const zoomDurations = data.zoom.map((row) => { const a = timeToMinutes(row.start_time), b = timeToMinutes(row.end_time); return a != null && b != null && b > a ? b - a : null; }).filter((v) => v != null);
     const zoomMedian = zoomDurations.length >= 10 ? Math.round(median(zoomDurations) / 5) * 5 : null;
     const defaultMinutes = zoomMedian || DEFAULT_MINUTES;
@@ -496,9 +498,8 @@
     s.tutors = [...tutors.values()].sort((a, b) => b.realized - a.realized || b.classes - a.classes || a.name.localeCompare(b.name));
     s.months = months;
     s.busiest = months.reduce((best, m, i) => (m.classes > months[best].classes || (m.classes === months[best].classes && m.students > months[best].students) ? i : best), 0);
-    s.memberCount = data.memberCount;
-    s.productSales = data.productSales ? data.productSales.map((row) => ({ name:cleanLabel(row.product_name || row.product_key), count:Number(row.sale_count || 0) })).filter((row) => row.count > 0).sort((a, b) => b.count - a.count) : null;
-    s.productsSold = s.productSales ? s.productSales.reduce((sum, row) => sum + row.count, 0) : null;
+    s.allPrograms = [...everyProgram.values()].map((p) => ({ ...p, on:!settings.skip[p.name] })).sort((a, b) => b.classes - a.classes || a.name.localeCompare(b.name));
+    s.skippedClasses = merged.classes.length - classes.length;
     s.minutesFor = minutesFor; s.extra = merged.info; s.programChoices = merged.choices; s.tutorMerges = tutorMerges;
     s.siteClasses = classes.filter((c) => c.source === "site").length;
     return s;
@@ -619,7 +620,7 @@
     ctx.font = display(600, 30); ctx.fillStyle = theme.onBg; ctx.textBaseline = "middle"; ctx.textAlign = "right";
     ctx.fillText(`${String(page).padStart(2, "0")} / ${String(pages).padStart(2, "0")}`, sh.x + sh.w - 12, sh.y - 44);
     ctx.textAlign = "left"; ctx.font = display(700, 36); ctx.fillText("Jeya's Club", sh.x + 8, H - 62);
-    ctx.textAlign = "right"; ctx.font = display(600, 30); ctx.fillText(`${YEAR} Wrapped`, sh.x + sh.w - 8, H - 62);
+    ctx.textAlign = "right"; ctx.font = display(600, 30); ctx.fillText(`Kursus Privat · ${YEAR} Wrapped`, sh.x + sh.w - 8, H - 62);
     return { ...sh, cx:sh.x + 70, cw:sh.w - 140, tall:H > 1500 };
   }
   function bigNumber(ctx, text, x, y, maxWidth, size, theme) {
@@ -656,7 +657,7 @@
     { key:"cover", name:"Cover", draw(ctx, H, st, p) {
       const theme = THEMES.night; const f = frame(ctx, H, theme, "Rekap setahun", C.coral, p.page, p.pages);
       let y = f.y + (f.tall ? 230 : 130);
-      sticker(ctx, "JEYA'S CLUB", f.cx, y - 50, { bg:C.sun, rotate:-2, edge:C.sunDeep, line:0, drop:7, size:32 });
+      sticker(ctx, "KURSUS PRIVAT JEYA'S CLUB", f.cx, y - 50, { bg:C.sun, rotate:-2, edge:C.sunDeep, line:0, drop:7, size:32 });
       ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
       const yearSize = f.tall ? 340 : 300, wordSize = f.tall ? 200 : 172, yearY = y + yearSize * 0.97, wordY = yearY + wordSize * 0.95;
       ctx.font = display(700, yearSize); ctx.fillStyle = C.sun; ctx.fillText(String(YEAR), f.cx - 10, yearY);
@@ -664,30 +665,30 @@
       ctx.fillStyle = C.blue; ctx.fillRect(f.cx - 6, wordY - wordSize * 0.2, ww + 16, wordSize * 0.17);
       ctx.fillStyle = C.cream; ctx.fillText("Wrapped", f.cx, wordY);
       ctx.save(); ctx.translate(f.cx, wordY + 58); ctx.rotate((-1.5 * Math.PI) / 180);
-      ctx.font = `italic 600 ${f.tall ? 46 : 40}px Fredoka, Poppins, sans-serif`; const tw = ctx.measureText("Setahun belajar bareng.").width, th = f.tall ? 74 : 66;
-      roundRect(ctx, 0, 0, tw + 44, th, 12); ctx.fillStyle = C.sun; ctx.fill(); ctx.fillStyle = C.ink; ctx.textBaseline = "middle"; ctx.fillText("Setahun belajar bareng.", 22, th / 2 + 2); ctx.restore();
+      ctx.font = `italic 600 ${f.tall ? 46 : 40}px Fredoka, Poppins, sans-serif`; const tw = ctx.measureText("Setahun belajar privat bareng.").width, th = f.tall ? 74 : 66;
+      roundRect(ctx, 0, 0, tw + 44, th, 12); ctx.fillStyle = C.sun; ctx.fill(); ctx.fillStyle = C.ink; ctx.textBaseline = "middle"; ctx.fillText("Setahun belajar privat bareng.", 22, th / 2 + 2); ctx.restore();
       const r = f.tall ? 290 : 158; const cx = f.x + f.w - r - (f.tall ? 120 : 60), cy = f.y + f.h - r - (f.tall ? 130 : 44);
       stage(ctx, images.king, cx, cy, r, C.cream);
       bubble(ctx, "What a year!", cx - r - (f.tall ? 190 : 330), cy - r * (f.tall ? 0.9 : 0.1));
     } },
-    { key:"sessions", name:"Sesi", draw(ctx, H, st, p) {
-      const perWeek = st.realized / 52;
-      numberSlide(ctx, H, { theme:"blue", tab:"Sesi kelas", tabColor:C.sun, ...p, eyebrow:`Sepanjang ${YEAR} kita ngadain`, number:fmt(st.realized), unit:"sesi kelas", img:images.piala,
-        lines:[ st.booked > st.realized ? `dari *${fmt(st.booked)} sesi* yang dipesan.` : `Semua sesi yang dipesan jalan.`, perWeek >= 1 ? `Rata-rata *${fmt1(perWeek)} sesi* tiap minggu.` : "" ] });
+    { key:"sessions", name:"Sesi dipesan", draw(ctx, H, st, p) {
+      const perWeek = st.booked / 52;
+      numberSlide(ctx, H, { theme:"blue", tab:"Sesi privat", tabColor:C.sun, ...p, eyebrow:`Sepanjang ${YEAR} siswa memesan`, number:fmt(st.booked), unit:"sesi privat", img:images.piala,
+        lines:[ `untuk kursus privat di Jeya's Club.`, perWeek >= 1 ? `Rata-rata *${fmt1(perWeek)} sesi* dipesan tiap minggu.` : "" ] });
     } },
     { key:"minutes", name:"Menit belajar", draw(ctx, H, st, p) {
       const hours = Math.round(st.hours), days = st.hours / 24;
-      numberSlide(ctx, H, { theme:"sun", tab:"Waktu belajar", tabColor:C.coral, ...p, eyebrow:"Total waktu belajar bareng", number:fmt(st.minutes), unit:"menit", img:images.jatuh,
+      numberSlide(ctx, H, { theme:"sun", tab:"Waktu belajar", tabColor:C.coral, ...p, eyebrow:"Sesi privat yang sudah berjalan", number:fmt(st.minutes), unit:"menit", img:images.jatuh,
         lines:[ `Itu *${fmt(hours)} jam* ngobrol, latihan, dan ketawa bareng.`, days >= 1 ? `Setara *${fmt1(days)} hari* nonstop.` : "" ] });
     } },
     { key:"students", name:"Siswa", draw(ctx, H, st, p) {
-      numberSlide(ctx, H, { theme:"coral", tab:"Siswa", tabColor:C.mint, ...p, eyebrow:"Yang belajar bareng kita", number:fmt(st.students), unit:"siswa", img:images.kids,
-        lines:[ `di *${fmt(st.classes)} kelas* sepanjang tahun.`, st.returning > 0 ? `*${fmt(st.returning)} siswa* balik lagi buat kelas berikutnya.` : "" ] });
+      numberSlide(ctx, H, { theme:"coral", tab:"Siswa", tabColor:C.mint, ...p, eyebrow:"Yang ikut kursus privat", number:fmt(st.students), unit:"siswa", img:images.kids,
+        lines:[ `di *${fmt(st.classes)} kelas privat* sepanjang tahun.`, st.returning > 0 ? `*${fmt(st.returning)} siswa* balik lagi buat kelas berikutnya.` : "" ] });
     } },
     { key:"programs", name:"Program", skip:(st) => !st.programs.length, draw(ctx, H, st, p) {
       const theme = THEMES.mint; const f = frame(ctx, H, theme, "Program", C.sun, p.page, p.pages);
       let y = f.y + (f.tall ? 230 : 140);
-      ctx.font = body(600, 42); ctx.fillStyle = theme.sub; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillText("Program paling dicari", f.cx, y);
+      ctx.font = body(600, 42); ctx.fillStyle = theme.sub; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillText("Kursus privat terfavorit", f.cx, y);
       ctx.font = display(700, 96); ctx.fillStyle = theme.text; const top = st.programs.slice(0, f.tall ? 5 : 4); const max = top[0].students || 1;
       ctx.fillText(top.length > 1 ? `Top ${top.length} ${YEAR}` : `Juara ${YEAR}`, f.cx, y + 112);
       y += f.tall ? 240 : 190;
@@ -708,7 +709,7 @@
     { key:"tutors", name:"Tutor", skip:(st) => !st.tutors.length, draw(ctx, H, st, p) {
       const top = st.tutors[0];
       numberSlide(ctx, H, { theme:"lilac", tab:"Tutor", tabColor:C.sun, ...p, eyebrow:"Semua itu dibimbing oleh", number:fmt(st.tutors.length), unit:"tutor", img:images.master,
-        lines:[ `yang nemenin siswa dari sesi pertama sampai terakhir.`, settings.showTutorName && top && top.realized > 0 ? `Paling banyak ngajar: *${top.name}*, ${fmt(top.realized)} sesi.` : "" ] });
+        lines:[ `yang nemenin siswa privat dari sesi pertama sampai terakhir.`, settings.showTutorName && top && top.realized > 0 ? `Paling banyak ngajar: *${top.name}*.` : "" ] });
     } },
     { key:"month", name:"Bulan teramai", skip:(st) => !st.classes, draw(ctx, H, st, p) {
       const theme = THEMES.sky; const f = frame(ctx, H, theme, "Bulan teramai", C.coral, p.page, p.pages);
@@ -719,7 +720,7 @@
       const s = fitSize(ctx, name, (v) => display(700, v), f.cw - 260, 190, 110); const nw = ctx.measureText(name).width;
       ctx.fillStyle = C.sun; ctx.fillRect(f.cx - 6, y + 190 - s * 0.2, nw + 16, s * 0.18);
       ctx.fillStyle = theme.text; ctx.fillText(name, f.cx, y + 190);
-      y = richText(ctx, `*${fmt(best.classes)} kelas baru* dimulai, dengan *${fmt(best.students)} siswa*.`, f.cx, y + 280, f.cw - 40, 38, theme.sub, theme.strong);
+      y = richText(ctx, `*${fmt(best.classes)} kelas privat baru* dimulai, dengan *${fmt(best.students)} siswa*.`, f.cx, y + 280, f.cw - 40, 38, theme.sub, theme.strong);
       const chartH = f.tall ? 780 : 330, chartBottom = f.y + f.h - 120, gap = 18, bw = (f.cw - gap * 11) / 12, max = Math.max(1, ...st.months.map((m) => m.classes));
       st.months.forEach((m, i) => {
         const h = Math.max(14, (chartH - 60) * (m.classes / max)); const x = f.cx + i * (bw + gap);
@@ -742,29 +743,13 @@
         .forEach(([value, label, fill], i) => tile(ctx, f.cx, y + i * (h + gap), f.cw, h, value, label, theme, fill));
       if (f.tall) stage(ctx, images.ok, f.x + f.w - 210, f.y + f.h - 196, 150, theme.discEdge);
     } },
-    { key:"beyond", name:"Di luar kelas", skip:(st) => !(st.memberCount > 0) && !(st.productsSold > 0), draw(ctx, H, st, p) {
-      const theme = THEMES.coral; const f = frame(ctx, H, theme, "Di luar kelas", C.sun, p.page, p.pages);
-      let y = f.y + (f.tall ? 240 : 140);
-      ctx.font = body(600, 42); ctx.fillStyle = theme.sub; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.fillText("Belajarnya nggak cuma di kelas", f.cx, y);
-      ctx.font = display(700, 96); ctx.fillStyle = theme.text; ctx.fillText("Makin rame!", f.cx, y + 112);
-      y += f.tall ? 230 : 176;
-      const rows = [];
-      if (st.memberCount > 0) rows.push([fmt(st.memberCount), "member terdaftar di jeyasclub.com", C.butter]);
-      if (st.productsSold > 0) rows.push([fmt(st.productsSold), `tes & produk digital terjual di ${YEAR}`, "#d9f5e8"]);
-      const h = f.tall ? 250 : 200, gap = f.tall ? 44 : 30;
-      rows.forEach(([value, label, fill], i) => tile(ctx, f.cx, y + i * (h + gap), f.cw, h, value, label, theme, fill));
-      y += rows.length * (h + gap) + 30;
-      if (st.productSales && st.productSales[0]) richText(ctx, `Paling laris: *${st.productSales[0].name}*.`, f.cx, y + 30, f.cw - (f.tall ? 0 : 300), 38, theme.sub, theme.strong);
-      const r = f.tall ? 210 : 150;
-      stage(ctx, images.love, f.x + f.w - r - 50, f.y + f.h - r - 50, r, theme.discEdge);
-    } },
     { key:"closing", name:"Penutup", draw(ctx, H, st, p) {
       const theme = THEMES.night; const f = frame(ctx, H, theme, "Terima kasih", C.sun, p.page, p.pages);
       let y = f.y + (f.tall ? 250 : 150);
       ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.font = display(700, 136); ctx.fillStyle = C.cream; ctx.fillText("Thank you,", f.cx, y + 100);
       ctx.fillStyle = C.sun; ctx.fillText(`${YEAR}!`, f.cx, y + 240);
       y += f.tall ? 360 : 280;
-      const cells = [[fmt(st.realized), "sesi kelas"], [fmt(st.minutes), "menit belajar"], [fmt(st.students), "siswa"], [fmt(st.tutors.length), "tutor"]];
+      const cells = [[fmt(st.booked), "sesi privat"], [fmt(st.minutes), "menit belajar"], [fmt(st.students), "siswa privat"], [fmt(st.tutors.length), "tutor"]];
       const gap = 26, cw = (f.cw - gap) / 2, ch = f.tall ? 230 : 160;
       cells.forEach(([value, label], i) => {
         const x = f.cx + (i % 2) * (cw + gap), cy = y + Math.floor(i / 2) * (ch + gap);
@@ -784,7 +769,7 @@
   // ===== Tampilan =====
   function loadImage(src) { return new Promise((resolve) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = () => resolve(null); img.src = src; }); }
   async function loadAssets() {
-    const files = { king:"/assets/wrapped/king.webp", piala:"/assets/optimized/piala-520.webp", jatuh:"/assets/wrapped/jatuh.webp", kids:"/assets/wrapped/kids.webp", book:"/assets/optimized/book-445.webp", master:"/assets/wrapped/master.webp", cari:"/assets/wrapped/cari.webp", ok:"/assets/wrapped/ok.webp", love:"/assets/wrapped/love.webp" };
+    const files = { king:"/assets/wrapped/king.webp", piala:"/assets/optimized/piala-520.webp", jatuh:"/assets/wrapped/jatuh.webp", kids:"/assets/wrapped/kids.webp", book:"/assets/optimized/book-445.webp", master:"/assets/wrapped/master.webp", cari:"/assets/wrapped/cari.webp", ok:"/assets/wrapped/ok.webp" };
     const keys = Object.keys(files);
     const [loaded] = await Promise.all([
       Promise.all(keys.map((key) => loadImage(files[key]))),
@@ -794,10 +779,11 @@
   }
 
   function activeSlides() { return stats ? SLIDES.filter((slide) => !(slide.skip && slide.skip(stats))) : []; }
-  function fileName(slide, index) { return `jeyasclub-wrapped-${YEAR}-${String(index + 1).padStart(2, "0")}-${slide.key}-${settings.format}.png`; }
+  function numbering(list) { const on = list.filter((slide) => !settings.off[slide.key]); return new Map(list.map((slide) => [slide.key, { page:Math.max(1, on.indexOf(slide) + 1), pages:Math.max(1, on.length) }])); }
+  function fileName(slide, page) { return `jeyasclub-wrapped-privat-${YEAR}-${String(page).padStart(2, "0")}-${slide.key}-${settings.format}.png`; }
 
   function renderSlides() {
-    const list = activeSlides(); const H = heightOf(settings.format);
+    const list = activeSlides(); const H = heightOf(settings.format); const pages = numbering(list);
     els.slides.innerHTML = list.map((slide, i) => `
       <article class="slide-card${settings.off[slide.key] ? " off" : ""}" data-key="${slide.key}">
         <canvas width="${W}" height="${H}" aria-label="Slide ${i + 1}: ${escapeHTML(slide.name)}"></canvas>
@@ -808,26 +794,26 @@
       </article>`).join("");
     list.forEach((slide, i) => {
       const canvas = els.slides.querySelector(`[data-key="${slide.key}"] canvas`); const ctx = canvas.getContext("2d");
-      ctx.clearRect(0, 0, W, H); slide.draw(ctx, H, stats, { page:i + 1, pages:list.length });
+      ctx.clearRect(0, 0, W, H); slide.draw(ctx, H, stats, pages.get(slide.key));
     });
   }
 
   function renderRates() {
     els.rateNote.textContent = stats.zoomMedian
-      ? `Total menit = sesi terealisasi × menit per sesi tiap program. Bawaan ${stats.defaultMinutes} menit, diambil dari durasi tengah ${fmt(stats.zoomSessions)} jadwal Zoom ${YEAR}. Ubah kalau durasi programnya berbeda.`
-      : `Total menit = sesi terealisasi × menit per sesi tiap program. Bawaan ${stats.defaultMinutes} menit per sesi; ubah sesuai durasi tiap program.`;
-    els.rateGrid.innerHTML = stats.programs.map((prog) => `
-      <label class="rate-row"><span>${escapeHTML(prog.name)}<small>${fmt(prog.realized)} sesi terealisasi</small></span>
-      <input type="number" min="1" max="600" step="5" inputmode="numeric" data-rate="${escapeHTML(prog.name)}" value="${stats.minutesFor(prog.name)}" aria-label="Menit per sesi ${escapeHTML(prog.name)}"></label>`).join("")
+      ? `Lepas centang program yang bukan kursus privat supaya tidak ikut dihitung. Total menit = sesi yang sudah berjalan × menit per sesi tiap program; bawaan ${stats.defaultMinutes} menit, diambil dari durasi tengah ${fmt(stats.zoomSessions)} jadwal Zoom ${YEAR}.`
+      : `Lepas centang program yang bukan kursus privat supaya tidak ikut dihitung. Total menit = sesi yang sudah berjalan × menit per sesi tiap program; bawaan ${stats.defaultMinutes} menit per sesi, ubah sesuai durasi tiap program.`;
+    els.rateGrid.innerHTML = stats.allPrograms.map((prog) => `
+      <div class="rate-row${prog.on ? "" : " skipped"}"><label class="rate-name"><input type="checkbox" data-program="${escapeHTML(prog.name)}"${prog.on ? " checked" : ""}><span>${escapeHTML(prog.name)}<small>${fmt(prog.classes)} kelas · ${fmt(prog.booked)} sesi dipesan · ${fmt(prog.realized)} berjalan</small></span></label>
+      <input type="number" min="1" max="600" step="5" inputmode="numeric" data-rate="${escapeHTML(prog.name)}" value="${stats.minutesFor(prog.name)}" aria-label="Menit per sesi ${escapeHTML(prog.name)}"${prog.on ? "" : " disabled"}></div>`).join("")
       || `<p class="muted">Belum ada kelas di ${YEAR}.</p>`;
   }
 
   function renderFacts() {
     const st = stats; const top = st.tutors[0];
     const rows = [
-      ["Sesi terealisasi", fmt(st.realized), `Jumlah meeting realized di tracker, untuk kelas yang tanggal order-nya di ${YEAR}.` + (st.extra && st.extra.added ? ` Termasuk ${fmt(st.extra.added)} kelas dari Excel; ${fmt(st.extra.estimated)} di antaranya belum FINISHED, jadi sesinya perkiraan dari status progres.` : "")],
-      ["Sesi dipesan", fmt(st.booked), "Jumlah total meeting dari kelas yang sama."],
-      ["Menit belajar", fmt(st.minutes), `Sesi terealisasi × menit per sesi tiap program (${fmt(Math.round(st.hours))} jam).`],
+      ["Sesi dipesan", fmt(st.booked), `Jumlah total meeting dari kelas privat yang tanggal order-nya di ${YEAR}. Ini angka sesi yang tampil di slide.`],
+      ["Sesi sudah berjalan", fmt(st.realized), `Jumlah meeting realized di tracker. Tidak ditampilkan di slide; hanya dipakai untuk menghitung menit.` + (st.extra && st.extra.added ? ` Termasuk ${fmt(st.extra.added)} kelas dari Excel; ${fmt(st.extra.estimated)} di antaranya belum FINISHED, jadi sesinya perkiraan dari status progres.` : "")],
+      ["Menit belajar", fmt(st.minutes), `Sesi yang sudah berjalan × menit per sesi tiap program (${fmt(Math.round(st.hours))} jam).`],
       ["Siswa", fmt(st.students), "Nama siswa yang sama dihitung satu kali, walau ikut beberapa kelas. Nama yang tertulis terpotong dianggap orang yang sama."],
       ["Kursi terisi", fmt(st.seats), "Jumlah siswa per kelas dijumlahkan; ini angka \"Total Siswa\" di Overview."],
       ["Siswa yang balik lagi", fmt(st.returning), "Nama yang muncul di dua kelas atau lebih."],
@@ -837,12 +823,10 @@
       ["Bulan teramai", st.classes ? MONTHS[st.busiest] : "-", st.classes ? `${fmt(st.months[st.busiest].classes)} kelas dengan tanggal order di bulan itu.` : "-"],
       ["Sertifikat", fmt(st.certificates), "Siswa di kelas yang sertifikatnya sudah dicentang."],
       ["Testimoni", fmt(st.testimonials), "Kelas atau siswa yang testimoninya sudah dicentang."],
-      ["Jadwal Zoom", fmt(st.zoomSessions), `Jadwal Zoom ${YEAR}, total ${fmt(Math.round(st.zoomMinutes / 60))} jam. Hanya pembanding, tidak masuk slide.`],
-      ["Member situs", st.memberCount == null ? "-" : fmt(st.memberCount), "Total akun terdaftar sampai sekarang, bukan khusus tahun ini."],
-      ["Tes & produk digital terjual", st.productsSold == null ? "-" : fmt(st.productsSold), `Checkout Mayar yang tercatat lewat webhook selama ${YEAR}.`]
+      ["Jadwal Zoom", fmt(st.zoomSessions), `Jadwal Zoom ${YEAR}, total ${fmt(Math.round(st.zoomMinutes / 60))} jam. Hanya pembanding, tidak masuk slide.`]
     ];
     els.factsBody.innerHTML = rows.map(([label, value, how]) => `<tr><th scope="row">${escapeHTML(label)}</th><td class="num">${escapeHTML(value)}</td><td class="how">${escapeHTML(how)}</td></tr>`).join("");
-    els.factsNote.textContent = `Semua angka dihitung dari kelas dengan tanggal order 1 Januari–31 Desember ${YEAR}, sama seperti filter di Overview` + (stats.extra && stats.extra.added ? `, ditambah ${fmt(stats.extra.added)} kelas dari file Excel yang belum ada di website.` : ".");
+    els.factsNote.textContent = `Semua angka dihitung dari kelas privat dengan tanggal order 1 Januari–31 Desember ${YEAR}, sama seperti filter di Overview` + (stats.extra && stats.extra.added ? `, ditambah ${fmt(stats.extra.added)} kelas dari file Excel yang belum ada di website.` : ".");
   }
 
   function renderExtra() {
@@ -862,7 +846,7 @@
       <input type="number" min="0" max="100" step="5" inputmode="numeric" data-progress="${key}" value="${progressPct(key)}" aria-label="Persen sesi terealisasi untuk status ${text}"></label>`).join("");
     els.extraDetail.innerHTML = `
       <div class="mini-wrap"><table class="mini"><thead><tr><th scope="col">Bulan order</th><th scope="col">Di website</th><th scope="col">Ditambah dari Excel</th><th scope="col">Dilewati</th><th scope="col">Total</th></tr></thead><tbody>${monthRows}</tbody>
-      <tfoot><tr><td>${YEAR}</td><td>${fmt(stats.siteClasses)}</td><td>${fmt(info.added)}</td><td>${fmt(info.skipped)}</td><td>${fmt(stats.classes)}</td></tr></tfoot></table></div>
+      <tfoot><tr><td>${YEAR}</td><td>${fmt(info.months.reduce((a, m) => a + m.site, 0))}</td><td>${fmt(info.added)}</td><td>${fmt(info.skipped)}</td><td>${fmt(info.months.reduce((a, m) => a + m.site + m.added, 0))}</td></tr></tfoot></table></div>
       ${both ? `<p class="muted" style="font-size:12.5px;margin-top:8px">Baris kuning: bulan itu punya kelas di website dan juga tambahan dari Excel. Kelas dianggap sama kalau nama siswanya sama dan tanggal order-nya berjarak paling jauh 3 hari; cek bulan itu kalau totalnya terasa kebanyakan.</p>` : ""}
       <p class="sub-h">Kelas dari Excel dihitung sebagai program</p><p class="muted">Pilih nama program website yang sama, supaya tidak muncul sebagai dua program berbeda.</p>
       <div class="rate-grid" style="margin-top:10px;grid-template-columns:repeat(auto-fill, minmax(320px, 1fr))">${kindRows}</div>
@@ -900,8 +884,8 @@
     document.querySelectorAll("[data-format]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.format === settings.format)));
     renderSlides(); renderRates(); renderFacts(); renderExtra();
     els.status.textContent = stats.classes
-      ? `${fmt(stats.classes)} kelas dengan tanggal order di ${YEAR}${stats.extra && stats.extra.added ? ` (${fmt(stats.siteClasses)} dari website + ${fmt(stats.extra.added)} dari Excel)` : ""}. Centang slide yang mau diunduh, lalu klik Download semua.`
-      : `Belum ada kelas dengan tanggal order di ${YEAR}.`;
+      ? `${fmt(stats.classes)} kelas privat dengan tanggal order di ${YEAR}${stats.extra && stats.extra.added ? ` (${fmt(stats.siteClasses)} dari website + ${fmt(stats.extra.added)} dari Excel)` : ""}${stats.skippedClasses ? `; ${fmt(stats.skippedClasses)} kelas dari program yang centangnya dilepas tidak dihitung` : ""}. Centang slide yang mau diunduh, lalu klik Download semua.`
+      : stats.skippedClasses ? `Semua program sedang tidak dicentang, jadi belum ada yang dihitung.` : `Belum ada kelas dengan tanggal order di ${YEAR}.`;
   }
 
   async function refresh() {
@@ -926,10 +910,10 @@
     }, "image/png"));
   }
   async function downloadAll() {
-    const list = activeSlides(); els.downloadAll.disabled = true;
+    const list = activeSlides(); const pages = numbering(list); els.downloadAll.disabled = true;
     for (let i = 0; i < list.length; i++) {
       if (settings.off[list[i].key]) continue;
-      await downloadCanvas(els.slides.querySelector(`[data-key="${list[i].key}"] canvas`), fileName(list[i], i));
+      await downloadCanvas(els.slides.querySelector(`[data-key="${list[i].key}"] canvas`), fileName(list[i], pages.get(list[i].key).page));
       await new Promise((resolve) => setTimeout(resolve, 350));
     }
     els.downloadAll.disabled = false;
@@ -938,14 +922,16 @@
   els.slides.addEventListener("click", (event) => {
     const button = event.target.closest("[data-download]"); if (!button) return;
     const list = activeSlides(); const index = list.findIndex((slide) => slide.key === button.dataset.download);
-    if (index >= 0) downloadCanvas(els.slides.querySelector(`[data-key="${list[index].key}"] canvas`), fileName(list[index], index));
+    if (index >= 0) downloadCanvas(els.slides.querySelector(`[data-key="${list[index].key}"] canvas`), fileName(list[index], numbering(list).get(list[index].key).page));
   });
   els.slides.addEventListener("change", (event) => {
     const input = event.target.closest("[data-include]"); if (!input) return;
     if (input.checked) delete settings.off[input.dataset.include]; else settings.off[input.dataset.include] = true;
-    saveSettings(); input.closest(".slide-card").classList.toggle("off", !input.checked);
+    saveSettings(); renderSlides();
   });
   els.rateGrid.addEventListener("change", (event) => {
+    const tick = event.target.closest("[data-program]");
+    if (tick) { if (tick.checked) delete settings.skip[tick.dataset.program]; else settings.skip[tick.dataset.program] = true; saveSettings(); renderAll(); return; }
     const input = event.target.closest("[data-rate]"); if (!input) return;
     const value = Number(input.value);
     if (Number.isFinite(value) && value > 0) settings.minutes[input.dataset.rate] = value; else delete settings.minutes[input.dataset.rate];
